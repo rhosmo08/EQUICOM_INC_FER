@@ -266,6 +266,9 @@ html,body{overflow-x:clip}
 .ov-f{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.ov-b{min-height:32px;padding:2px 12px;font-size:13px}
 .ov-b.on{background:var(--ac);color:var(--on);border-color:var(--ac)}.ov-b b{margin-left:4px}
 .ov{display:inline-block;padding:0 7px;border-radius:99px;font-size:11.5px;font-weight:600}.ov.w{background:#fff4dc;color:#8a5a00}.ov.r{background:#fde7e5;color:#b3261e}
+.ln-s{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:600}.ln-s.o{background:#fff4dc;color:#8a5a00}.ln-s.x{background:#fde7e5;color:#b3261e}.ln-s.r{background:#e6efff;color:#1f4fae}.ln-s.d{background:#e3f5e8;color:#1b6b34}.ln-s.v{background:#eceef2;color:#5b6475}
+.in-k.ln-k{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.in-k.ln-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style></head><body>
 <div class=shell><aside id=nav><div class=pf><div class=av id=av>?</div><div><b id=nm>—</b><br><small id=rl></small></div></div><div class=ic><button id=ns title=Search>🔍</button><button id=nb title=Notifications>🔔</button><button id=nl title='Unlink me'>⎋</button></div><h6>MAIN</h6><button class='ni on' data-v=d>▦ Dashboard</button><button class=ni data-v=f>🧰 FERs</button><button class=ni data-v=k>📅 Company Calendar</button><button class=ni data-v=c>💳 Claims</button><button class=ni data-v=u>🏢 Customers</button><button class=ni data-v=q>Equipment</button><button class=ni data-v=i>Insights</button><h6>ADMINISTRATION</h6><button class=ni id=ne>👥 Employees</button><button class=ni id=nset hidden>⚙ Settings</button><button class=ni id=nex>⬇ Export</button><button class=ni data-v=b id=nbk hidden>Data &amp; Backup</button><button class=ni id=nact>🕘 Activity</button><button class=ni id=not hidden>⏱ OT policy</button></aside><div class=wrap><header><button class=b id=hb style='min-height:40px'>☰</button><b id=co>Equicom Inc.</b><span class=mu id=dt></span><span class=mu id=sub></span><span style="flex:1"></span><button class="b" id="tab" style="min-height:40px">Claims</button><span id="me" class="mu"></span><input id="who" list="emps" placeholder="Act as employee…" style="width:190px" hidden><datalist id="emps"></datalist><button class="b" id="adm" style="min-height:40px" hidden>Employees</button><button class="b" id="bell" style="min-height:40px">🔔 0</button><span id="msg" class="mu"></span><button class="b" id="th" title="Theme" style="min-height:40px">◐</button><button class="b" id="fs" title="Full screen" style="min-height:40px">⛶</button></header>
 <div id=dash hidden></div><div id=cal hidden></div><div id=empv hidden></div><main id=lv hidden><section class="pane" id="side"><div class="ac"><button class="b p" id="new" hidden>New Service Call</button></div><input id="q" placeholder="Search FER No., customer, serial"><select id="sf"></select><div id="list"></div></section><section class="pane" id="detail"></section></main></div></div>
@@ -527,7 +530,7 @@ let U=[],asking=false;
 function sub(){U.forEach(u=>{try{u()}catch(e){}});U=[];if(!db){if(!CUS.size)[['Acme Corporation','Ayala Ave, Makati City','Maria Santos','0917 123 4567'],['Globex Philippines','Ortigas Center, Pasig City','Jose Reyes','0918 222 3344'],['Initech Inc.','BGC, Taguig City','Ana Cruz','0920 555 6677']].forEach(([n,a,c,ph],i)=>CUS.set('demo'+i,{id:'demo'+i,name:n,addr:a,contact:c,phone:ph,email:'',note:''}));return render(true)}D=new Map();CL={};if(role=='guest')return render(true);const C=db.collection('fers'),K=db.collection('claims'),all=['dispatcher','admin','head_eng'].includes(role),Q=role=='eng'?C.where('crew','array-contains',me):role=='sup'?C.where('sup','==',me):role=='dhead'?C.where('dh','==',me):role=='billing'?C.where('status','==','NOTED'):all?C.orderBy('no','desc').limit(400):null,cq=role=='eng'?K.where('by','==',me):['admin','hr','head_eng','acct'].includes(role)?K.orderBy('no','desc').limit(400):role=='sup'?K.where('sup','==',me):role=='dhead'?K.where('dh','==',me):null;
  if(Q&&role=='eng'){const M1=new Map(),M2=new Map(),mg=()=>{D=new Map([...M1,...M2]);render()},er=e=>toast('Data error: '+(e.message||e.code));U.push(Q.onSnapshot(s=>{M1.clear();s.docs.forEach(d=>M1.set(d.id,d.data()));mg()},er));U.push(C.where('eng','==',me).onSnapshot(s=>{M2.clear();s.docs.forEach(d=>M2.set(d.id,d.data()));mg()},er))}else if(Q)U.push(Q.onSnapshot(s=>{D=new Map(s.docs.map(d=>[d.id,d.data()]));render()},e=>toast('Data error: '+(e.message||e.code))));
  if(cq)U.push(cq.onSnapshot(s=>{CL=Object.fromEntries(s.docs.map(d=>[d.data().no,d.data()]));render()},()=>{}));
- U.push(db.collection('notes').orderBy('at','desc').limit(200).onSnapshot(s=>{NT=s.docs.map(d=>({id:d.id,...d.data()}));bell()},()=>{}));U.push(db.collection('customers').onSnapshot(s=>{CUS=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(view=='u')render()},()=>{}));render(true)} function applyId(){if(acting&&EMP[acting]){me=acting;role=EMP[acting].role}else if(isOwner){me='OWNER';role='admin'}else if(linked&&EMP[linked]&&!EMP[linked].off){me=linked;role=EMP[linked].role}else{me='';role='guest'}
+ U.push(db.collection('notes').orderBy('at','desc').limit(200).onSnapshot(s=>{NT=s.docs.map(d=>({id:d.id,...d.data()}));bell()},()=>{}));U.push(db.collection('customers').onSnapshot(s=>{CUS=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(view=='u')render()},()=>{}));U.push(db.doc('meta/items').onSnapshot(s=>{LI=s.exists?(s.data().list||[]):[];render()},()=>{}));U.push(db.collection('loans').onSnapshot(s=>{LN=new Map(s.docs.map(d=>[d.data().id,d.data()]));render();bell()},()=>{}));render(true)} function applyId(){if(acting&&EMP[acting]){me=acting;role=EMP[acting].role}else if(isOwner){me='OWNER';role='admin'}else if(linked&&EMP[linked]&&!EMP[linked].off){me=linked;role=EMP[linked].role}else{me='';role='guest'}
  $('#who').hidden=!isOwner;$('#adm').hidden=!(isOwner||role=='admin');$('#me').textContent=me?nm(me)+' · '+(RL[role]||role):'Not linked';
  $('#emps').innerHTML=Object.values(EMP).slice(0,3000).map(e=>`<option value="${esc(e.id)} · ${esc(e.name)} · ${RL[e.role]}">`).join('');
  const ik=me+'|'+role;if(ik==applyId.k){navR();bell();if(role=='guest'&&!isOwner&&Object.keys(EMP).length&&!asking)linkPrompt();return}applyId.k=ik;cur=null;sel=null;csel=null;sf={billing:'INV'}[role]||'';$('#sf').value=sf;sub();bell();sgLoad();
@@ -625,8 +628,8 @@ async function sgSave(){SGALL[me]=SG;const k=sgKey();if(db&&k)await db.doc(k).se
 function fileToSig(file){return new Promise((res,rej)=>{if(!file)return rej(Error('Choose an image.'));if(file.size>2e6)return rej(Error('The image is too large (2 MB at most).'));const fr=new FileReader();fr.onerror=()=>rej(Error('Could not read the image.'));fr.onload=()=>{const src=fr.result,im=new Image();im.onerror=()=>rej(Error('That file is not a usable image.'));im.onload=()=>{try{const k=Math.min(1,480/im.width,160/im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res(src)}};im.src=src};fr.readAsDataURL(file)})}
 function sgEdit(){return new Promise(res=>{const d=document.createElement('div');d.className='mo';d.innerHTML=`<div class=md><h3>Create signature</h3><div class=f><label>Signature of</label><input id=sgn maxlength=30 value='${esc(nm(me).slice(0,30))}' readonly></div><div class=f><label>Draw your signature</label><canvas id=sgc width=480 height=160></canvas><button class=b type=button data-clr=1>Clear</button></div><div class=f><label>Or upload an image of your signature (a PNG with a transparent background works best)</label><input type=file id=sgf accept='image/*'></div><div id=sgp class=sgp hidden></div><p class=er></p><div class=ac><button class=b type=button data-x=1>Cancel</button><button class='b p' type=button data-o=1>Save signature</button></div></div>`;document.body.appendChild(d);const p=pad($('#sgc')),er=m=>{d.querySelector('.er').textContent=m};let up='';$('#sgf').onchange=async e=>{try{up=await fileToSig(e.target.files[0]);const s=$('#sgp');s.hidden=false;s.innerHTML=`<img src='${up}' alt=''>`;er('')}catch(x){up='';er(x.message)}};
  d.onclick=e=>{const t=e.target;if(t.dataset.x){d.remove();res(null)}else if(t.dataset.clr){p.clear()}else if(t.dataset.o){const n=$('#sgn').value.trim(),img=up||p.data();if(!n)return er('Give the signature a name.');if(SG.list.some(s=>s.name.toLowerCase()==n.toLowerCase()))return er('You already have a signature with that name.');if(!img)return er('Draw your signature or upload an image.');d.remove();res({name:n,img})}};$('#sgn').focus()})}
-async function sgNew(){if(acting&&acting!=linked){toast('You can only create the signature of your own account.');return null}if(SG.list.length>=1){toast('You can only have 1 signature. Delete it first to create a new one.');return null}const n=await sgEdit();if(!n)return null;const s={id:'s'+Date.now().toString(36),name:n.name,img:n.img};SG.list.push(s);if(!SG.def)SG.def=s.id;try{await sgSave()}catch(e){toast(e.message)}return s}
-function openSigs(){return new Promise(res=>{const d=document.createElement('div');d.className='mo';document.body.appendChild(d);const draw=()=>{d.innerHTML=`<div class=md><h3>My signature</h3><p class=mu>This is the signature of <b>${esc(nm(me))}</b>. You can only have 1 signature, and only for your own account. To change it, delete it and create a new one.</p>${SG.list.map(s=>`<div class=sgrow><img src='${s.img}' alt=''><b>${esc(s.name)}</b><button class=b data-del='${s.id}'>Delete</button></div>`).join('')||'<p class=mu>No signatures yet.</p>'}<div class=ac>${SG.list.length?'':"<button class='b p' data-n=1>Create my signature</button>"}<span style=flex:1></span><button class=b data-x=1>Close</button></div></div>`};
+async function sgNew(){if(acting&&acting!=linked&&!isOwner){toast('You can only create the signature of your own account.');return null}if(SG.list.length>=1){toast('You can only have 1 signature. Delete it first to create a new one.');return null}const n=await sgEdit();if(!n)return null;const s={id:'s'+Date.now().toString(36),name:n.name,img:n.img};SG.list.push(s);if(!SG.def)SG.def=s.id;try{await sgSave()}catch(e){toast(e.message)}return s}
+function openSigs(){return new Promise(res=>{const d=document.createElement('div');d.className='mo';document.body.appendChild(d);const draw=()=>{d.innerHTML=`<div class=md><h3>My signature</h3><p class=mu>This is the signature of <b>${esc(nm(me))}</b>. You can only have 1 signature${acting&&acting!=linked?'':', and only for your own account'}.${isOwner&&acting&&acting!=linked?' You are the Owner acting as this employee, so the signature you create here is saved for <b>'+esc(nm(me))+'</b>.':''} To change it, delete it and create a new one.</p>${SG.list.map(s=>`<div class=sgrow><img src='${s.img}' alt=''><b>${esc(s.name)}</b><button class=b data-del='${s.id}'>Delete</button></div>`).join('')||'<p class=mu>No signatures yet.</p>'}<div class=ac>${SG.list.length?'':"<button class='b p' data-n=1>Create my signature</button>"}<span style=flex:1></span><button class=b data-x=1>Close</button></div></div>`};
  d.onclick=async e=>{const t=e.target;if(t.dataset.x){d.remove();res()}else if(t.dataset.n){await sgNew();draw()}else if(t.dataset.def){SG.def=t.dataset.def;await sgSave();draw()}else if(t.dataset.del){SG.list=SG.list.filter(s=>s.id!=t.dataset.del);if(SG.def==t.dataset.del)SG.def=SG.list[0]?SG.list[0].id:'';await sgSave();draw()}else if(t.dataset.ren){const s=SG.list.find(x=>x.id==t.dataset.ren),v=await ask('Rename signature',[['n','Name','text',s.name]],'',x=>{const n=(x.n||'').trim();return !n||n.length>30?'The name must be 1–30 characters.':SG.list.some(o=>o.id!=s.id&&o.name.toLowerCase()==n.toLowerCase())?'You already have a signature with that name.':''});if(v){s.name=v.n.trim();await sgSave();draw()}}};draw()})}
 function signAsk(title){return new Promise(res=>{const d=document.createElement('div');d.className='mo';document.body.appendChild(d);const draw=()=>{const c=SG.list.find(s=>s.id==d.dataset.sg)||SG.list.find(s=>s.id==SG.def)||SG.list[0];if(c)d.dataset.sg=c.id;d.innerHTML=`<div class=md><h3>${title}</h3>${c?`<div class=f><label>Signature</label><select data-k=sgs>${SG.list.map(s=>`<option value='${s.id}'${s.id==c.id?' selected':''}>${esc(s.name)}${s.id==SG.def?' (default)':''}</option>`).join('')}</select></div><div class=sgp><img src='${c.img}' alt='signature'></div><p class=sm>Printed name: <b>${esc(nm(me))}</b></p>`:`<div class=sgp><div><b>You don’t have a saved signature yet.</b><br><small>Draw or upload one once, then pick it by name every time you sign.</small></div></div>`}<div class=f><label>Date and time signed</label><input type=datetime-local data-k=sgd value='${d.dataset.d||mnow()}'></div><p class=er></p><div class=ac>${c?'':'<button class=b type=button data-n=1>Create signature</button>'}<button class=b type=button data-m=1>Manage</button><span style=flex:1></span><button class=b type=button data-x=1>Cancel</button><button class='b p' type=button data-o=1>Sign</button></div></div>`;const sl=d.querySelector('[data-k=sgs]');if(sl)sl.onchange=()=>{d.dataset.sg=sl.value;d.dataset.d=d.querySelector('[data-k=sgd]').value;draw()}};
  d.onclick=async e=>{const t=e.target,dv=()=>d.querySelector('[data-k=sgd]').value;if(t.dataset.x){d.remove();res(null)}else if(t.dataset.n){d.dataset.d=dv();const n=await sgNew();if(n)d.dataset.sg=n.id;draw()}else if(t.dataset.m){d.dataset.d=dv();await openSigs();draw()}else if(t.dataset.o){const s=SG.list.find(x=>x.id==d.dataset.sg);if(!s)return d.querySelector('.er').textContent='Create or pick a signature first.';if(!dv())return d.querySelector('.er').textContent='Pick the date and time you signed.';const out={img:s.img,d:dv()};d.remove();res(out)}};draw()})}
@@ -851,7 +854,7 @@ function routePreview(type,c){const e=EMP[(c&&c.by)||me]||{},iss=[];
 /* ===== ROUND 3: Insights, Equipment history, customer history, autosave and backup ===== */
 function isX(v){return /^[aiqb]$/.test(v)}
 var XP={a:aPage,i:insPage,q:eqPage,b:bkPage};
-function xNav(){const h=(s,v)=>{const b=document.querySelector(s);if(b)b.hidden=v};h('#nav [data-v=q]',['hr','acct','guest'].includes(role));h('#nav [data-v=i]',role=='guest');h('#nbk',!(isOwner||role=='admin'))}
+function xNav(){const h=(s,v)=>{const b=document.querySelector(s);if(b)b.hidden=v};h('#nav [data-v=q]',role=='guest');h('#nav [data-v=i]',role=='guest');h('#nbk',!(isOwner||role=='admin'))}
 IC.chart="<path d='M3 3v18h18'/><path d='M7 15l4-5 3 3 5-7'/>";IC.box="<path d='M21 8l-9-5-9 5v8l9 5 9-5z'/><path d='M3 8l9 5 9-5M12 13v8'/>";IC.db="<ellipse cx='12' cy='5' rx='8' ry='3'/><path d='M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6'/>";
 [['#nav [data-v=q]','box','Equipment'],['#nav [data-v=i]','chart','Insights'],['#nbk','db','Data & Backup']].forEach(([q,n,t])=>{const e=document.querySelector(q);if(e)e.innerHTML=ic(n)+'<span>'+t+'</span>'});
 
@@ -884,11 +887,10 @@ var QV={q:'',s:'last',d:-1,n:25};
 function eqData(){const m=new Map(),skip=/^(|-|n\/?a|na|none|null|tbd)$/i;
  [...D.values()].filter(vis).forEach(f=>{const raw=String((f.h&&f.h.serial)||'').trim();if(skip.test(raw)||f.status=='VOIDED')return;const k=raw.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!k)return;const e=m.get(k)||{k,serial:raw,F:[]};e.F.push(f);m.set(k,e)});
  return [...m.values()].map(e=>{e.F.sort((a,b)=>kDate(b).localeCompare(kDate(a))||b.no-a.no);const l=e.F[0],ds=e.F.map(f=>kDate(f)).filter(Boolean).sort();e.serial=String(l.h.serial||'').trim();e.machine=l.h.machine||'';e.last=kDate(l);e.st=kS(l);e.cust=[...new Set(e.F.map(f=>f.h.customer||'—'))].join(', ');e.rep=ds.some((d,i)=>i&&(kp(d)-kp(ds[i-1]))/864e5<=30);return e})}
-function eqPage(){const A=eqData(),q=QV.q.trim().toLowerCase(),c=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}),K={serial:e=>e.serial,machine:e=>e.machine,cust:e=>e.cust,n:e=>e.F.length,last:e=>e.last},k=K[QV.s]||K.last,
+function eqBody(){const A=eqData(),q=QV.q.trim().toLowerCase(),c=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}),K={serial:e=>e.serial,machine:e=>e.machine,cust:e=>e.cust,n:e=>e.F.length,last:e=>e.last},k=K[QV.s]||K.last,
  L=A.filter(e=>!q||(e.serial+' '+e.machine+' '+e.cust).toLowerCase().includes(q)).sort((a,b)=>{const x=k(a),y=k(b);return QV.d*(typeof x=='number'?x-y:c.compare(String(x),String(y)))}),S2=L.slice(0,QV.n),
  th=(s,l)=>`<th scope=col aria-sort="${QV.s==s?(QV.d>0?'ascending':'descending'):'none'}"><button class=em-th data-qsort=${s}>${l}${QV.s==s?(QV.d>0?' ▲':' ▼'):''}</button></th>`,calls=A.reduce((s,e)=>s+e.F.length,0);
- return `<div class=em-h><div><h2>Equipment history</h2><p>Every machine your FERs mention, grouped by serial number, so repeat problems are easy to spot.</p></div></div>
- <div class=in-k style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Units tracked',A.length],['Service calls on those units',calls],['Units with a repeat visit',A.filter(e=>e.rep).length]].map(([t,v])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>
+ return ` <div class=in-k style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Units tracked',A.length],['Service calls on those units',calls],['Units with a repeat visit',A.filter(e=>e.rep).length]].map(([t,v])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>
  ${!A.length?em('box','No equipment yet','Machines appear here once FERs with a serial number exist.'):`<div class=em-p><div class=em-tb><input id=eq-q type=search value="${esc(QV.q)}" placeholder="Search serial number, machine or customer" aria-label="Search equipment"></div>
  <div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr>${th('serial','Serial number')}${th('machine','Machine')}${th('cust','Customer')}${th('n','Service calls')}${th('last','Last service')}<th scope=col>Latest status</th><th scope=col>Flag</th></tr></thead><tbody>${S2.map(e=>`<tr><td data-l="Serial"><button class=em-lk data-qs="${esc(e.k)}">${esc(e.serial)}</button></td><td data-l="Machine">${esc(e.machine)||'—'}</td><td data-l="Customer">${esc(e.cust)}</td><td data-l="Service calls">${e.F.length}</td><td data-l="Last service">${e.last?esc(kdl(e.last)):'—'}</td><td data-l="Latest status"><span class=em-s style="background:color-mix(in srgb,${KC[e.st][1]} 14%,transparent);color:${KC[e.st][1]}">${KC[e.st][0]}</span></td><td>${e.rep?'<span class=em-d title="Two service calls within 30 days">Repeat visit</span>':''}</td></tr>`).join('')||'<tr><td colspan=7 style="text-align:center;padding:28px;color:var(--mu)">No equipment matches this search.</td></tr>'}</tbody></table></div>
  <div class=em-pg><span>Showing ${S2.length} of <b>${L.length}</b></span>${L.length>S2.length?'<button class=b data-qm=1>Show more</button>':''}</div></div>`}`}
@@ -905,7 +907,7 @@ function custHist(c){const L=[...D.values()].filter(f=>f.h&&f.h.customer==c.name
 /* ---- autosave (local mode) and backup / restore ---- */
 var XS={on:false,at:0,last:'',err:'',ready:false},BK={p:null,ack:'',err:''};
 function xLocal(){return !window.claude}
-function snap(){return{app:'equicom-fer',v:1,at:Date.now(),NC,CN,D:[...D.entries()],CL:Object.values(CL),CUS:[...CUS.entries()],KT,SET,NT,EMP:Object.values(EMP),AUD}}
+function snap(){return{app:'equicom-fer',v:1,at:Date.now(),NC,CN,D:[...D.entries()],CL:Object.values(CL),CUS:[...CUS.entries()],KT,SET,NT,EMP:Object.values(EMP),AUD,LI,LN:[...LN.values()]}}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('equicom_fer',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>{d.close();res(q.result)};q.onerror=()=>rej(q.error)})}
 async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>{d.close();res()};t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
@@ -913,7 +915,7 @@ function applyState(s,startup){
  D.clear();(s.D||[]).forEach(([k,v])=>D.set(String(k),v));
  Object.keys(CL).forEach(k=>delete CL[k]);(s.CL||[]).forEach(c=>{CL[c.no]=c});
  CUS.clear();(s.CUS||[]).forEach(([k,v])=>CUS.set(k,v));
- KT.splice(0,KT.length,...(s.KT||[]));NT.splice(0,NT.length,...(s.NT||[]));
+ KT.splice(0,KT.length,...(s.KT||[]));NT.splice(0,NT.length,...(s.NT||[]));LI=Array.isArray(s.LI)?s.LI:[];LN=new Map((s.LN||[]).map(l=>[l.id,l]));
  if(s.SET)SET={...DEF,...s.SET};NC=Math.max(NC,+s.NC||0);CN=Math.max(CN,+s.CN||0);
  if(!startup){if(Array.isArray(s.EMP)&&s.EMP.length)EMP=Object.fromEntries(s.EMP.map(e=>[e.id,e]));AUD=Array.isArray(s.AUD)?s.AUD:[];
   try{localStorage.setItem('equicom_roster_v1',JSON.stringify(Object.values(EMP)));localStorage.setItem('equicom_audit_v1',JSON.stringify(AUD))}catch(x){}}
@@ -955,4 +957,144 @@ $('#list').addEventListener('click',e=>{if(e.target.closest('[data-ov]')&&view==
  if(g&&!['hr','acct','guest'].includes(role)){const F=[...D.values()].filter(vis),n=F.filter(isOverdue).length,w=F.filter(f=>isOverdue(f)&&daysOpen(f)>=OVD.late).length;
   g.insertAdjacentHTML('beforeend',`<div class="bc b4" data-ovgo=1 style="cursor:pointer" role=button tabindex=0><small>Overdue FERs</small><h2>${n}</h2><span>${n?'open '+OVD.warn+'+ days'+(w?' · '+w+' over '+OVD.late:''):'nothing is overdue'}</span></div>`)}}}
 $('#dash').addEventListener('click',e=>{if(e.target.closest('[data-ovgo]')){ovOn=true;go('f')}});
+
+/* ===== ROUND 5: Equipment — borrowed items (borrow, return, confirm) ===== */
+var LI=[],LN=new Map(),LV={f:'',q:'',n:25},LSTAT={OUT:'Not yet returned',RET:'Returned, waiting for confirmation',DONE:'Returned and confirmed',VOID:'Cancelled'};
+const lMd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Manila'}),
+ lItem=l=>LI.find(i=>i.id==l.item),
+ lCust=l=>l.st=='DONE'?l.cust:((lItem(l)||{}).cust||l.cust),
+ lOpen=l=>l.st=='OUT'||l.st=='RET',
+ lOver=l=>l.st=='OUT'&&!!l.due&&today()>l.due,
+ lDays=l=>Math.max(0,Math.round((kp(today())-kp(lMd(l.at)))/864e5)),
+ lDaysTxt=l=>{const d=lDays(l);return d?'out '+d+' day'+(d>1?'s':''):'borrowed today'},
+ lConf=l=>!!me&&(l.by!=me||isOwner)&&(lCust(l)==me||eCan()),
+ lMine=()=>{if(!me||role=='guest'||me=='OWNER')return 0;let n=0;LN.forEach(l=>{if(l.st=='OUT'&&l.by==me)n++;else if(l.st=='RET'&&lCust(l)==me&&l.by!=me)n++});return n},
+ lTab=()=>['hr','acct'].includes(role)?'lend':(QV.tab||'mach'),
+ lBadge=l=>l.st=='OUT'?`<span class="ln-s ${lOver(l)?'x':'o'}">${lOver(l)?'Overdue · ':''}${LSTAT.OUT}</span><br><small class=mu>${lDaysTxt(l)}</small>`
+  :l.st=='RET'?`<span class="ln-s r">Returned · waiting for ${esc(nm(lCust(l)))} to confirm</span><br><small class=mu>Marked returned ${l.ret?esc(fd(l.ret.at)):''}</small>`
+  :l.st=='DONE'?`<span class="ln-s d">${LSTAT.DONE}</span><br><small class=mu>${l.rcv?esc(fd(l.rcv.at)):''}</small>`
+  :`<span class="ln-s v">${LSTAT.VOID}</span>`;
+
+function lNote(to,msg){const x={to:[...new Set(to)].filter(t=>t&&t!=me),fer:0,msg,at:Date.now(),read:{}};if(!x.to.length)return;if(db)db.collection('notes').add(x).catch(()=>{});else{NT.push(x);bell()}}
+async function lpersist(n){if(db){const s=await db.doc('loans/'+n.id).get();if(s.exists&&s.data().ver!==n.ver)throw Error('This record was changed by someone else. Reload it.')}n.ver++;LN.set(n.id,cl(n));if(db)await db.doc('loans/'+n.id).set(n)}
+async function liEdit(fn){try{let base=LI;if(db){const s=await db.doc('meta/items').get();base=s.exists?(s.data().list||[]):[]}const L=fn(base.map(x=>({...x})));if(db)await db.doc('meta/items').set({list:L});LI=L;render(true);return true}catch(x){toast('Could not save: '+(x.message||'try again'));return false}}
+
+function lActs(l){const a=[],B=(k,t,c)=>a.push(`<button class="b em-sm${c?' '+c:''}" data-la=${k} data-li="${esc(l.id)}">${t}</button>`);
+ if(l.st=='OUT'&&l.by==me)B('ret','Mark returned');
+ if(l.st=='OUT'&&lConf(l))B('rcv','Received back');
+ if(l.st=='RET'&&lConf(l)){B('rcv','Confirm received');B('nrc','Not received','em-dg')}
+ if(l.st=='OUT'&&(l.by==me||eCan()))B('void','Cancel entry','em-dg');
+ B('det','Details');return a.join('')}
+
+function lPage(){
+ if(!me||role=='guest')return em('box','Sign in first','Link your account to an employee to use borrowed items.');
+ if(LV.me!==me){LV.me=me;LV.f='';LV.q='';LV.n=25}
+ const A=[...LN.values()].sort((a,b)=>b.at-a.at),O=A.filter(lOpen),nMine=O.filter(l=>l.by==me).length,nLent=O.filter(l=>lCust(l)==me).length,nHist=A.length-O.length,nItems=LI.filter(i=>!i.off).length,
+  F=LV.f||(nMine?'mine':nLent?'lent':'open'),
+  pills=`<div class="em-bt ac-f" style="margin:0 0 12px">${[['mine','I haven’t returned',nMine],['lent','Borrowed from me',nLent],['open','All not yet returned',O.length],['hist','History',nHist],['items','Items &amp; assignees',nItems]].map(([k,t,n])=>`<button class="b em-sm${F==k?' on':''}" data-lf="${k}">${t} <small>${n}</small></button>`).join('')}</div>`;
+ if(!A.length&&!LI.length)return em('box','Nothing is lent out yet','Start with “Add item”: name the tool or supply and choose who keeps it (the assignee). Then anyone can log what they borrowed with “Borrow an item”.');
+ const mo=O.filter(l=>l.st=='OUT'&&l.by==me),cf=O.filter(l=>l.st=='RET'&&lCust(l)==me&&l.by!=me),
+  ban=(mo.length?`<div class=gd>${ic('info')}<div><b>You haven’t returned ${mo.length} item${mo.length>1?'s':''} yet.</b><br><small>${mo.slice(0,5).map(l=>esc(l.iname)+(l.qty>1?' ×'+l.qty:'')+' → '+esc(nm(lCust(l)))+' ('+lDaysTxt(l)+')').join(' · ')}</small></div><button class=b data-lf=mine>Show</button></div>`:'')
+   +(cf.length?`<div class=gd>${ic('info')}<div><b>${cf.length} item${cf.length>1?'s were':' was'} returned to you and waiting for your confirmation.</b><br><small>${cf.slice(0,5).map(l=>esc(l.iname)+' from '+esc(nm(l.by))).join(' · ')}</small></div><button class=b data-lf=lent>Show</button></div>`:''),
+  kpi=`<div class="in-k ln-k">${[['Not yet returned',A.filter(l=>l.st=='OUT').length],['Returned, waiting for confirmation',A.filter(l=>l.st=='RET').length],['Overdue',A.filter(lOver).length],['You still have',mo.length]].map(([t,v])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>`;
+ if(F=='items')return kpi+ban+pills+lItems(A);
+ const flt={mine:l=>lOpen(l)&&l.by==me,lent:l=>lOpen(l)&&lCust(l)==me,open:lOpen,hist:l=>!lOpen(l)}[F],q=LV.q.trim().toLowerCase(),
+  L=A.filter(flt).filter(l=>!q||(l.iname+' '+nm(l.by)+' '+nm(lCust(l))+' '+(l.note||'')).toLowerCase().includes(q)),S2=L.slice(0,LV.n),
+  none=q?'No records match this search.':({mine:'You have nothing to give back.',lent:'No one is holding your items right now.',open:'Nothing is out right now.',hist:'No finished records yet.'})[F],
+  row=l=>`<tr class="${l.st=='VOID'?'off':''}"><td data-l="Item"><button class=em-lk data-la=det data-li="${esc(l.id)}">${esc(l.iname)}</button>${l.qty>1?' <span class=mu>× '+l.qty+'</span>':''}${l.note?'<br><small class=mu>'+esc(l.note)+'</small>':''}</td><td data-l="Borrowed by">${esc(nm(l.by))}</td><td data-l="Assignee">${esc(nm(lCust(l)))}</td><td data-l="Borrowed on">${esc(fd(l.at))}</td><td data-l="Return by">${l.due?esc(kdl(l.due)):'—'}</td><td data-l="Status">${lBadge(l)}</td><td><div class=em-ac>${lActs(l)}</div></td></tr>`;
+ return kpi+ban+pills+`<div class=em-p><div class=em-tb><input id=ln-q type=search value="${esc(LV.q)}" placeholder="Search item, person or note" aria-label="Search borrowed items"></div><div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr><th scope=col>Item</th><th scope=col>Borrowed by</th><th scope=col>Assignee</th><th scope=col>Borrowed on</th><th scope=col>Return by</th><th scope=col>Status</th><th scope=col>Actions</th></tr></thead><tbody>${S2.map(row).join('')||`<tr><td colspan=7 style="text-align:center;padding:28px;color:var(--mu)">${none}</td></tr>`}</tbody></table></div><div class=em-pg><span>Showing ${S2.length} of <b>${L.length}</b></span>${L.length>S2.length?'<button class=b data-la=more>Show more</button>':''}</div></div>`}
+
+function lItems(A){const canMan=i=>eCan()||i.cust==me,S3=LI.slice().sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base',numeric:true})),
+ outQ=i=>A.filter(l=>l.item==i.id&&lOpen(l)).reduce((s,l)=>s+(+l.qty||0),0);
+ return `<div class=em-p><div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr><th scope=col>Item</th><th scope=col>Assignee</th><th scope=col>Out now</th><th scope=col>Details</th><th scope=col>Status</th><th scope=col>Actions</th></tr></thead><tbody>${S3.map(i=>`<tr class="${i.off?'off':''}"><td data-l="Item"><b>${esc(i.name)}</b></td><td data-l="Assignee">${esc(nm(i.cust))}${EMP[i.cust]&&EMP[i.cust].off?' <span class=em-d>Inactive</span>':''}</td><td data-l="Out now">${outQ(i)||'—'}</td><td data-l="Details">${esc(i.note||'—')}</td><td data-l="Status"><span class="em-s ${i.off?'off':'on'}">${i.off?'Hidden':'Can be borrowed'}</span></td><td><div class=em-ac>${canMan(i)?`<button class="b em-sm" data-la=iedit data-li="${esc(i.id)}">Edit</button>${i.off?`<button class="b em-sm" data-la=ion data-li="${esc(i.id)}">Show again</button>`:`<button class="b em-sm em-dg" data-la=ioff data-li="${esc(i.id)}">Hide</button>`}`:''}</div></td></tr>`).join('')||'<tr><td colspan=6 style="text-align:center;padding:28px;color:var(--mu)">No items yet. Use “Add item”.</td></tr>'}</tbody></table></div></div>`}
+
+function lDet(id){const l=LN.get(id);if(!l)return;const rows=[['Item',esc(l.iname)+(l.qty>1?' × '+l.qty:'')],['Borrowed by',esc(nm(l.by))],['Assignee',esc(nm(lCust(l)))],['Borrowed on',esc(fd(l.at))],['Return by',l.due?esc(kdl(l.due)):'—']];
+ if(l.ret)rows.push(['Marked returned',esc(fd(l.ret.at))]);if(l.rcv)rows.push([l.ret?'Receipt confirmed':'Received back',esc(fd(l.rcv.at))+' · '+esc(nm(l.rcv.by))]);if(l.note)rows.push(['Note',esc(l.note)]);
+ const o=document.createElement('div');o.className='em-sc';
+ o.innerHTML=`<aside class=em-dr role=dialog aria-label="Borrowed item details"><button class="b em-x" data-xc=1 aria-label=Close>✕</button><div class=em-ph>${avx(l.iname)}<div><h3>${esc(l.iname)}${l.qty>1?' × '+l.qty:''}</h3><small class=mu>Borrowed by ${esc(nm(l.by))}</small></div></div><p style="margin:0 0 10px">${lBadge(l)}</p><div class=rep>${rows.map(([a,b])=>`<div class=tr><span class=mu>${a}</span><b>${b}</b></div>`).join('')}</div><h5>Timeline</h5>${l.log.slice().reverse().map(x=>`<div class=lg><b>${esc(x.a)}</b> <small>${fd(x.at)} · ${esc(x.who)}${x.note?' · '+esc(x.note):''}</small></div>`).join('')}</aside>`;
+ o.onclick=ev=>{if(ev.target==o||ev.target.closest('[data-xc]'))o.remove()};document.body.appendChild(o)}
+
+async function lBorrow(){if(busy)return;busy=true;try{
+ if(!me||role=='guest')return toast('Sign in as an employee first.');
+ if(me=='OWNER')return toast('Borrowing is logged under an employee. Use “Act as employee” and choose the borrower first.');
+ if(!navigator.onLine)return toast('You’re offline — reconnect to log a borrow.');
+ const av=LI.filter(i=>!i.off&&i.cust!=me&&EMP[i.cust]&&!EMP[i.cust].off);
+ if(!av.length)return toast(LI.length?'There is nothing you can borrow right now (items assigned to you are not listed).':'There are no items yet. Use “Add item” first, and choose who keeps it.');
+ const outN=i=>[...LN.values()].filter(l=>l.item==i.id&&lOpen(l)).length,
+  opts={'':'— choose what you borrowed —',...Object.fromEntries(av.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})).map(i=>[i.id,esc(i.name)+' — assigned to '+esc(nm(i.cust))+(outN(i)?' ('+outN(i)+' out now)':'')]))},
+  v=await ask('Borrow an item',[['item','What did you borrow?','sel',opts,''],['qty','How many?','text','1'],['due','Return by (optional)','date',''],['note','What is it for? (optional, for example FER Nº 57880)','text','']],
+  `<p class=mu>Borrowing as <b>${esc(nm(me))}</b>. The date and time are recorded automatically at the moment you press Confirm.</p>`,
+  x=>{const it=LI.find(i=>i.id==x.item);if(!it||it.off||it.cust==me||!EMP[it.cust]||EMP[it.cust].off)return 'Choose the item you borrowed.';const q=(x.qty||'').trim();if(!/^\d{1,3}$/.test(q)||+q<1)return 'How many: enter a whole number from 1 to 999.';if(x.due&&(!/^\d{4}-\d\d-\d\d$/.test(x.due)||x.due<today()))return 'The return-by date cannot be in the past.';if((x.note||'').trim().length>120)return 'The note can be at most 120 characters.';return ''});
+ if(!v)return;
+ const it=LI.find(i=>i.id==v.item),t=Date.now(),l={id:'L'+t.toString(36)+Math.random().toString(36).slice(2,5),item:it.id,iname:it.name,cust:it.cust,by:me,qty:+v.qty.trim(),due:v.due||'',note:(v.note||'').trim(),at:t,st:'OUT',ret:null,rcv:null,ver:0,log:[{at:t,who:R[role],a:'Borrowed',note:''}]};
+ try{await lpersist(l);toast('Logged: '+it.name+' borrowed from '+nm(it.cust)+' · '+fd(t));lNote([it.cust],nm(me)+' borrowed '+it.name+(l.qty>1?' ×'+l.qty:'')+' from you on '+fd(t)+'.');LV.f='mine'}catch(x){toast(x.message)}
+ render(true)}finally{busy=false}}
+
+async function lAct(kind,id){if(busy)return;busy=true;try{await lAct0(kind,id)}finally{busy=false}}
+async function lAct0(kind,id){
+ if(!navigator.onLine)return toast('You’re offline — reconnect and try again.');
+ const l0=LN.get(id);if(!l0)return toast('This record is no longer available. Reload.');
+ const l=cl(l0),c=lCust(l0),nmI=l0.iname+(l0.qty>1?' ×'+l0.qty:''),lg=(a,note)=>l.log.push({at:Date.now(),who:R[role],a,note:note||''}),stale=()=>toast('This item is now “'+LSTAT[l0.st]+'”. Reload.'),
+  RS=x=>{const r=(x.reason||'').trim();return r.length<5||r.length>120?'Reason must be 5–120 characters.':''},
+  NT2=x=>(x.note||'').trim().length>120?'The note can be at most 120 characters.':'';
+ let msg='';
+ if(kind=='ret'){
+  if(!(l0.st=='OUT'&&l0.by==me))return stale();
+  const v=await ask('Mark as returned',[['note','Note (optional)','text','']],`<p>You are telling <b>${esc(nm(c))}</b> that you gave back <b>${esc(nmI)}</b>. The time is recorded automatically, and it stays on your list until ${esc(nm(c))} confirms.</p>`,NT2);if(!v)return;
+  l.st='RET';l.ret={at:Date.now(),by:me};lg('Marked as returned',(v.note||'').trim());msg='Marked as returned. Waiting for '+nm(c)+' to confirm.';
+  var tell=[[c],nm(me)+' says '+nmI+' was returned. Please confirm that you received it.']}
+ else if(kind=='rcv'){
+  if(!(lOpen(l0)&&lConf(l0)))return stale();
+  const v=await ask(l0.st=='RET'?'Confirm received':'Received back',[['note','Note (optional)','text','']],`<p>Confirm that <b>${esc(nm(l0.by))}</b> gave back <b>${esc(nmI)}</b>. The date and time are recorded automatically.</p>${l0.by==me?'<p class=mu><b>Owner test:</b> you are the borrower here, so this is recorded as confirmed by the Owner on behalf of the assignee ('+esc(nm(c))+').</p>':''}`,NT2);if(!v)return;
+  l.st='DONE';l.cust=c;l.rcv={at:Date.now(),by:me};lg(l0.st=='RET'?'Receipt confirmed':'Received back',((v.note||'').trim()+(l0.by==me?' (Owner, on behalf of '+nm(c)+')':'')).trim());msg='Confirmed. '+l0.iname+' is back with '+nm(c)+'.';
+  var tell=[[l0.by],nm(me)+' confirmed receiving '+nmI+'. It is closed.']}
+ else if(kind=='nrc'){
+  if(!(l0.st=='RET'&&lConf(l0)))return stale();
+  const v=await ask('Not received yet',[['reason','What happened? (5–120 characters)','text','']],`<p>This puts <b>${esc(nmI)}</b> back to “Not yet returned” on ${esc(nm(l0.by))}’s list.</p>`,RS);if(!v)return;
+  l.st='OUT';l.ret=null;lg('Return not confirmed',v.reason.trim());msg='Put back on '+nm(l0.by)+'’s list.';
+  var tell=[[l0.by],nm(me)+' says '+nmI+' has not been received yet: '+v.reason.trim()]}
+ else if(kind=='void'){
+  if(!(l0.st=='OUT'&&(l0.by==me||eCan())))return stale();
+  const v=await ask('Cancel this entry',[['reason','Reason (5–120 characters)','text','']],`<p>Use this only if the entry was a mistake. <b>${esc(nmI)}</b> will be removed from the not-yet-returned list and kept in History.</p>`,RS);if(!v)return;
+  l.st='VOID';l.void={at:Date.now(),by:me,reason:v.reason.trim()};lg('Cancelled',v.reason.trim());msg='Entry cancelled.';
+  var tell=[[c,l0.by],nm(me)+' cancelled the entry for '+nmI+': '+v.reason.trim()]}
+ else return;
+ try{await lpersist(l);toast(msg);lNote(tell[0],tell[1])}catch(x){toast(x.message)}
+ render(true)}
+
+async function lItemForm(it){if(busy)return;busy=true;try{
+ if(!me||role=='guest')return toast('Sign in as an employee first.');
+ const adm=eCan();if(it&&!(adm||it.cust==me))return toast('Only Admin or the assignee can change this item.');
+ const act=Object.values(EMP).filter(e=>!e.off||(it&&it.cust==e.id)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})),pool=adm?act:act.filter(e=>e.id==me);
+ if(!pool.length)return toast('Your account is not on the employee roster, so you cannot be an assignee. Ask Admin to add the item.');
+ const opts=Object.fromEntries(pool.map(e=>[e.id,esc(e.name)+' ('+esc(e.id)+')'])),
+  fs=[['name','Item name (example: Thermal paste)','text',it?it.name:''],['cust','Assignee: the person who keeps this item and receives it back','sel',opts,it?it.cust:(pool.some(e=>e.id==me)?me:pool[0].id)],['note','Details (optional)','text',it?it.note||'':'']];
+ if(it)fs.push(['off','Status','sel',{0:'Active: can be borrowed',1:'Hidden: not shown in the borrow list'},it.off?'1':'0']);
+ const v=await ask(it?'Edit item':'Add item',fs,'<p class=mu>Anyone can borrow this item and log it themselves. The assignee is who it must be given back to.'+(it?' Items still out will follow the new assignee.':'')+'</p>',
+  x=>{const n=(x.name||'').trim(),c=x.cust;if(n.length<2||n.length>60)return 'Item name is required (2–60 characters).';if(!EMP[c]||(EMP[c].off&&!(it&&it.cust==c)))return 'Choose the assignee.';if((x.note||'').trim().length>100)return 'Details can be at most 100 characters.';if(LI.some(i=>(!it||i.id!=it.id)&&i.cust==c&&i.name.trim().toLowerCase()==n.toLowerCase()))return 'This assignee already has an item named “'+n+'”.';return ''});
+ if(!v)return;
+ const rec={id:it?it.id:'I'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:v.name.trim(),cust:v.cust,note:(v.note||'').trim(),off:it?v.off=='1':false,at:it?it.at:Date.now(),by:it?it.by:me};
+ if(await liEdit(L=>{const k=L.findIndex(i=>i.id==rec.id);if(k<0)L.push(rec);else L[k]=rec;return L})){toast(rec.name+' saved');if(it&&it.cust!=rec.cust)lNote([rec.cust],rec.name+' is now assigned to you.')}
+}finally{busy=false}}
+
+async function lItemOff(id,off){if(busy)return;busy=true;try{const it=LI.find(i=>i.id==id);if(!it)return;if(!(eCan()||it.cust==me))return toast('Only Admin or the assignee can change this item.');
+ if(off&&!await ask('Hide “'+esc(it.name)+'”?',[],'<p>It will no longer appear in the borrow list. Anything already borrowed stays tracked until it is returned.</p>'))return;
+ if(await liEdit(L=>L.map(i=>i.id==id?{...i,off:!!off}:i)))toast(it.name+(off?' hidden':' can be borrowed again'))}finally{busy=false}}
+
+/* tabs + page */
+function eqBodyTabs(){return ['hr','acct'].includes(role)?'':`<div class="em-bt ac-f" style="margin:0 0 14px"><button class="b${lTab()=='mach'?' on':''}" data-lt=mach>Machine history</button><button class="b${lTab()=='lend'?' on':''}" data-lt=lend>Borrowed items${lMine()?' <small>'+lMine()+'</small>':''}</button></div>`}
+function eqPage(){const t=lTab();return `<div class=em-h><div><h2>Equipment</h2><p>${t=='lend'?'Tools and supplies lent between employees, and whether each one has been given back to its assignee.':'Every machine your FERs mention, grouped by serial number, so repeat problems are easy to spot.'}</p></div>${t=='lend'?'<div class=em-bt><button class="b p" data-la=borrow>Borrow an item</button><button class=b data-la=iadd>Add item</button></div>':''}</div>${eqBodyTabs()}${t=='lend'?lPage():eqBody()}`}
+XP.q=eqPage;
+eh.addEventListener('click',e=>{const t=e.target.closest('[data-lt],[data-la],[data-lf]');if(!t||t.disabled)return;const d=t.dataset;
+ if(d.lt){QV.tab=d.lt;return eRender()}if(d.lf){LV.f=d.lf;LV.n=25;return eRender()}
+ const a=d.la,i=d.li;
+ if(a=='borrow')return lBorrow();if(a=='iadd')return lItemForm();if(a=='iedit')return lItemForm(LI.find(x=>x.id==i));if(a=='ioff')return lItemOff(i,1);if(a=='ion')return lItemOff(i,0);if(a=='det')return lDet(i);
+ if(a=='more'){LV.n+=25;return eRender()}if(['ret','rcv','nrc','void'].includes(a))return lAct(a,i)});
+eh.addEventListener('input',e=>{if(e.target.id=='ln-q'){LV.q=e.target.value;LV.n=25;eRender()}});
+{const q=document.querySelector('#nav [data-v=q]');if(q)q.insertAdjacentHTML('beforeend','<em class=cnt hidden></em>')}
+function lNav(){const e=document.querySelector('#nav [data-v=q] .cnt');if(e){const n=lMine();e.textContent=n;e.hidden=!n}}
+{const b0=brand;brand=function(){b0();lNav()}}
+{const r0=render;render=function(f){const x=r0(f);lNav();return x}}
+lNav();
+
 </script></body></html>
