@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Equicom Operations</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<meta name=robots content="noindex,nofollow"><title>Equicom Operations</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* =====================================================================
    EQUICOM OPERATIONS: one stylesheet, in this order:
@@ -307,10 +307,119 @@ main>.pane{border-width:0;border-radius:0;min-width:0}#side{position:sticky;top:
 #pv .pvbar{--ln:#dce1e8}
 @page{size:A4;margin:10mm}
 @media print{html.dlg{overflow:visible}body>*:not(#pv){display:none!important}#pv{position:static;padding:0}.pvbar{display:none}.pfx{border:0}}
+/* ---------- 13 sign-in and connection (online version) ---------- */
+#eq-in{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:20px;overflow:auto;background:var(--bg)}
+.eq-box{width:min(400px,100%);background:var(--cd);border:1px solid var(--ln);border-radius:var(--r);padding:28px;outline:0}
+.eq-box img{display:block;height:34px;width:auto;margin-bottom:20px}
+:root[data-theme=dark] .eq-box img{background:#fff;padding:6px;border-radius:var(--r2);box-sizing:content-box}
+.eq-box h1{font-size:20px;line-height:1.3;margin:0 0 6px}
+.eq-box p{margin:0 0 14px;overflow-wrap:anywhere}
+.eq-box form p.er{min-height:0;margin:0 0 10px}
+.eq-box .f{margin-bottom:14px}.eq-box input{width:100%;min-height:44px;font-size:16px}
+.eq-box form .b{width:100%}.eq-box .b{min-height:44px;margin-bottom:10px}
+.eq-shut{overflow:hidden}
+#eq-off{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;width:max-content;max-width:calc(100vw - 32px);background:var(--bd);color:var(--cd);padding:10px 16px;border-radius:var(--r2);font-weight:600}
+@media print{#eq-in,#eq-off{display:none!important}}
 </style></head><body>
 <a id=skip href="#lv">Skip to content</a>
 <div class=shell><nav id=nav aria-label="Main menu"><button type=button id=navx aria-label="Close menu">×</button><div class=pf><div class=av id=av>?</div><div><b id=nm>—</b><br><small id=rl></small></div></div><div class=ic><button id=ns title=Search></button><button id=nb title=Notifications></button><button id=nl title="Unlink me"></button></div><div class=nav-me id=nme><label for=who>View the app as</label></div><h6>Main</h6><button class="ni on" data-v=d></button><button class=ni data-v=f></button><button class=ni data-v=k></button><button class=ni data-v=c></button><button class=ni data-v=u></button><button class=ni data-v=q>Equipment</button><button class=ni data-v=i>Insights</button><button class=ni data-v=sv id=nsv hidden>Service Desk</button><h6 data-sd>Service documents</h6><button class=ni data-v=tr>Technical Reports</button><button class=ni data-v=wc>Warranty Claims</button><button class=ni data-v=rq>Request for Quotation</button><h6>Administration</h6><button class=ni id=ne></button><button class=ni data-v=um id=num hidden>User management</button><button class=ni id=nset hidden></button><button class=ni id=nex></button><button class=ni data-v=b id=nbk hidden>Data &amp; Backup</button><button class=ni id=nact></button><button class=ni id=not hidden></button></nav><div id=scrim></div><div class=wrap><header><button class=b id=hb aria-label="Menu" aria-controls=nav aria-expanded=false></button><b id=co>Equicom Inc.</b><span class=mu id=dt></span><span class=mu id=sub></span><span class=hsp></span><button class=b id=tab>Claims</button><button type=button id=me></button><input id=who list=emps placeholder="Act as employee…" aria-label="Act as employee" autocomplete=off hidden><datalist id=emps></datalist><button class=b id=adm hidden>Employees</button><button class=b id=bell aria-label="Notifications"></button><span id=msg class=mu role=status></span><button class=b id=th aria-label="Switch between light and dark" title="Light or dark"></button><button class=b id=fs title="Full screen" aria-label="Full screen"></button></header>
 <div id=dash hidden></div><div id=cal hidden></div><div id=empv hidden></div><main id=lv hidden><section class="pane" id="side" aria-label="List"><div class="ac"><button class="b p" id="new" hidden>New Service Call</button></div><input id="q" type="search" aria-label="Search FERs" placeholder="Search FER No., customer, serial"><select id="sf" aria-label="Filter by status"></select><div id="list"></div></section><button type=button id=mback>‹ Back to list</button><section class="pane" id="detail" aria-label="Details"></section></main></div></div>
+<script>
+/* ===== EQUICOM ONLINE: sign-in and the shared Supabase database =====
+   The publishable key below is meant to be public. What each person can see or change is decided
+   inside the database (see supabase/1-equicom-database.sql), never by this page.
+   Leave url empty to run on this computer only, with sample data. */
+const EQ_CONFIG={url:'https://nyzxhbpwzskrguknxaoz.supabase.co',key:'sb_publishable_M4x55usOpeZmbIDcwwG_1g_dcsJDBAk'};
+if(EQ_CONFIG.url)window.EQ=(()=>{
+const SK='eq_session',{url,key}=EQ_CONFIG,sleep=ms=>new Promise(r=>setTimeout(r,ms)),NET='Could not reach the server. Check your internet connection and try again.';
+let S=null,me=null,ended=false,since=0,pending=0,closing=false,fails=0,ready,isReady=new Promise(r=>ready=r),lastAct=Date.now();
+const load=()=>{try{S=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){S=S||null}return S},keep=s=>{S=s;try{s?localStorage.setItem(SK,JSON.stringify(s)):localStorage.removeItem(SK)}catch(e){}};
+const http=async(path,o={})=>{let r;try{r=await fetch(url+path,o)}catch(e){throw Object.assign(Error(NET),{net:1})}return r};
+const auth=async(path,body,method='POST',tok)=>{const r=await http('/auth/v1/'+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:body?JSON.stringify(body):undefined}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.msg||j.error_description||j.message||'HTTP '+r.status),{status:r.status,code:j.error_code||''});return j};
+const slim=j=>({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000,email:(j.user||{}).email||''});
+/* One tab renews the sign-in at a time; the others pick up what it stored. */
+let rn=null;const renew=()=>rn||(rn=(async()=>{const old=S&&S.access_token,go=async()=>{load();if(S&&S.access_token!==old&&S.exp>Date.now()+3e4)return;if(!S)throw Object.assign(Error('signed out'),{out:1});
+ try{keep(slim(await auth('token?grant_type=refresh_token',{refresh_token:S.refresh_token})))}catch(e){if(e.net||e.status>=500||e.status===429)throw Object.assign(Error(NET),{net:1});throw Object.assign(Error('Your sign-in has ended. Sign in again.'),{out:1})}};
+ if(navigator.locks)await navigator.locks.request('eq_renew',go);else await go()})().finally(()=>{rn=null}));
+const out=()=>Object.assign(Error('Your sign-in has ended. Sign in again.'),{out:1});
+async function call(fn,args={},o={}){for(let i=0;;i++){if(!S||ended)throw out();if(S.exp<Date.now()+6e4&&!closing)await renew().catch(e=>{if(e.out){gate('in',e.message);throw e}if(S.exp<Date.now())throw e});
+ const body=JSON.stringify(args),r=await http('/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+S.access_token,'Content-Type':'application/json'},body,keepalive:!!(o.last||closing)&&body.length<6e4});
+ if(r.status===401&&!i){await renew().catch(e=>{if(e.out)gate('in',e.message);throw e});continue}
+ const j=await r.json().catch(()=>null);if(r.ok)return j;const m=j&&j.message||'';
+ if(j&&j.code==='PGRST202')throw Object.assign(Error('The database is not set up yet. Run the file 1-equicom-database.sql in Supabase first.'),{setup:1});
+ if(m==='NO_ACCESS'){gate('no');throw Error('Your login has no access.')}
+ if(r.status>=500)throw Object.assign(Error('The server is busy. Try again in a moment.'),{net:1});
+ throw Object.assign(Error(m.replace(/^STALE: /,'')||'HTTP '+r.status),{stale:/^STALE/.test(m)})}}
+const write=async(fn,a)=>{pending++;try{return await call(fn,a)}finally{pending--}};
+
+/* ---------- a live copy of the records this person may see ---------- */
+const M=new Map(),subs=new Set(),coll=p=>p.split('/')[0];
+const putIn=(p,r,d)=>{const o=M.get(p);if(o&&o.r>=r)return false;M.set(p,{r,d});return true};
+const snap=p=>{const e=M.get(p);return{id:p.slice(p.indexOf('/')+1),exists:!!e,data:()=>e?e.c||(e.c=JSON.parse(JSON.stringify(e.d))):undefined}};
+const fire=paths=>{const k=new Set(paths),c=new Set(paths.map(coll));setTimeout(()=>{subs.forEach(s=>{if(s.p?k.has(s.p):c.has(s.c))s.f()})},0)};
+const COLLS=['meta','customers','loans','sdocs','fers','claims','notes','arcalls','arunits','aragents'],CAP={fers:400,claims:400,notes:200,arcalls:400};
+const pull=async(c,cap)=>{const L=[];for(let o=0;;o+=100){const b=await call('eq_load',{p_coll:c,p_offset:o,p_limit:100});L.push(...b);if(b.length<100||(cap&&L.length>=cap))return L}};
+async function loadAll(){const at=(await call('eq_sync')).rev,L=(await Promise.all(COLLS.map(c=>pull(c,CAP[c])))).flat(),old=[...M.keys()];M.clear();L.forEach(x=>M.set(x.p,{r:x.r,d:x.d}));since=at;fire([...new Set([...old,...L.map(x=>x.p)])])}
+let syncing=null;const sync=()=>syncing||(syncing=(async()=>{for(;;){const s=await call('eq_sync',{p_since:since}),ch=[];s.docs.forEach(x=>{if(putIn(x.p,x.r,x.d))ch.push(x.p)});s.gone.forEach(p=>{if(M.delete(p))ch.push(p)});since=Math.max(since,s.rev);
+ if(!me.owner&&(ch.includes('meta/roster')||ch.includes('meta/access'))){await loadAll();break}if(ch.length)fire(ch);if(!s.more)break}fails=0;line()})().catch(e=>{if(e.net){fails++;line()}else throw e}).finally(()=>{syncing=null}));
+const line=()=>{let b=document.getElementById('eq-off');if(fails<2){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='eq-off';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent='No connection to the server. What you see may be out of date, and changes can’t be saved until it is back.'};
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+const pulse=async()=>{for(;;){const idle=Date.now()-lastAct;await sleep(document.hidden?6e4:fails?8e3:idle>3e5?2e4:4e3);if(!me)return;await sync().catch(()=>{})}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){lastAct=Date.now();sync().catch(()=>{})}});addEventListener('online',()=>{if(me)sync().catch(()=>{})});
+const saved=(p,r,d)=>{putIn(p,r,JSON.parse(JSON.stringify(d)));fire([p])};
+const doc=p=>({
+ async get(){if(p.startsWith('links/'))return{exists:!!(me.emp&&!me.owner),data:()=>({emp:me.emp})};const x=await call('eq_get',{p_path:p});if(x&&x.p){M.set(p,{r:x.r,d:x.d})}else M.delete(p);return snap(p)},
+ async set(d){if(p.startsWith('links/'))return;if(p==='meta/audit'){const x=await write('eq_log',{p_entry:d.list[0]});return saved(p,x.rev,x.d)}
+  const list=p.startsWith('meta/')&&!/^meta\/(cc|counter)$/.test(p),o=M.get(p),x=await write('eq_put',{p_path:p,p_data:d,...(list?{p_rev:o?o.r:0}:{})}).catch(async e=>{if(e.stale)await sync().catch(()=>{});throw e});saved(p,x.rev,d)},
+ async update(){const x=await write('eq_note_read',{p_path:p,p_as:window.eqMe?window.eqMe():''});if(x.d)saved(p,x.rev,x.d)},
+ async delete(){if(p.startsWith('links/'))return;await write('eq_del',{p_path:p});M.delete(p);fire([p])},
+ onSnapshot(f){const s={p,f:()=>f(snap(p))};subs.add(s);setTimeout(()=>{if(subs.has(s))s.f()},0);return()=>subs.delete(s)}});
+const collection=c=>{let by=null,n=0;const q={orderBy(k){by=k;return q},limit(x){n=x;return q},
+ add:d=>doc(c+'/n'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)).set(d),
+ onSnapshot(f){const s={c,f:()=>{let L=[...M.keys()].filter(p=>coll(p)===c);if(by)L.sort((a,b)=>(+M.get(b).d[by]||0)-(+M.get(a).d[by]||0));if(n)L=L.slice(0,n);f({docs:L.map(snap)})}};subs.add(s);setTimeout(()=>{if(subs.has(s))s.f()},0);return()=>subs.delete(s)}};return q};
+const db={doc,collection,next:n=>write('eq_next',{p_name:n})};
+
+/* ---------- Service Desk ---------- */
+let D={rev:null,tickets:[],calls:[],avail:{count:0,names:[]}},dq=null;
+const deskLoad=()=>dq||(dq=call('eq_desk',D.rev==null?{}:{p_rev:D.rev}).then(x=>{D=x.same?{...D,avail:x.avail}:x}).finally(()=>{dq=null}));
+async function desk(p,m,b,last){await isReady;const id=decodeURIComponent(p.split('/')[2]||'').replace(/\?.*/,'');
+ if(p==='/tickets?scope=all'){await deskLoad();return D.tickets}if(p==='/calls'){await deskLoad();return D.calls}
+ if(p==='/availability'){if(m==='PUT')return call('eq_available_set',{p_id:b.id,p_name:b.name,p_on:!!b.on},{last});return D.avail}
+ if(p.startsWith('/tickets/'))return write('eq_ticket_set',{p_no:id,p_status:b.status,p_note:b.note,p_as:b.by});
+ return write('eq_call_set',{p_id:id,p_status:b.status,p_as:b.by})}
+async function file(path,name){const get=()=>http('/storage/v1/object/authenticated/equicom-files/'+path.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:key,Authorization:'Bearer '+S.access_token}});
+ if(S.exp<Date.now()+6e4)await renew();const r=await get();if(!r.ok)throw Error('The file could not be downloaded.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ---------- sign-in screen ---------- */
+let G=null;const shut=on=>[...document.body.children].forEach(e=>{if(e!==G&&!/^(SCRIPT|STYLE)$/.test(e.tagName))e.inert=on});
+function gate(mode,msg){if(!G){G=document.createElement('div');G.id='eq-in';G.addEventListener('submit',submit);G.addEventListener('click',e=>{const a=e.target.dataset.eq;if(a==='out')signOut();if(a==='again')location.reload()});document.body.appendChild(G)}
+ if(mode==='in'&&me)ended=true;if(G.dataset.m===mode&&/^(in|no)$/.test(mode))return;G.dataset.m=mode;document.documentElement.classList.add('eq-shut');shut(true);
+ const box=(h,b)=>`<div class=eq-box role=dialog aria-modal=true aria-labelledby=eq-h tabindex=-1><img src="${(document.querySelector('.brand img')||{}).src||''}" alt="Equicom"><h1 id=eq-h>${h}</h1>${b}</div>`;
+ G.innerHTML=mode==='in'?box('Sign in to Operations',`<p class=mu>For Equicom staff only.</p><form novalidate><div class=f><label for=eq-e>Work email</label><input id=eq-e type=email autocomplete=username value=""></div><div class=f><label for=eq-p>Password</label><input id=eq-p type=password autocomplete=current-password></div><p class=er id=eq-m role=alert></p><button class="b p" id=eq-go type=submit>Sign in</button></form><p class=mu><small>Forgot your password? Ask the Owner to set a new one.</small></p>`)
+  :mode==='load'?box('Loading your records…','<p class=mu role=status>This takes a few seconds.</p>')
+  :mode==='no'?box('No access yet',`<p>You are signed in as <b id=eq-w></b>, but this login is not connected to an active employee.</p><p class=mu>Ask the Owner to add your email in User management.</p><button class="b p" data-eq=again>Try again</button> <button class=b data-eq=out>Sign out</button>`)
+  :box('Something went wrong','<p id=eq-x></p><button class="b p" data-eq=again>Try again</button> <button class=b data-eq=out>Sign out</button>');
+ const q=i=>document.getElementById(i);if(q('eq-m'))q('eq-m').textContent=msg||'';if(q('eq-x'))q('eq-x').textContent=msg||'';if(q('eq-w'))q('eq-w').textContent=(S&&S.email)||'this account';
+ (q('eq-e')||G.querySelector('.eq-box')).focus()}
+const open=()=>{if(!G)return;shut(false);G.remove();G=null;document.documentElement.classList.remove('eq-shut')};
+let done=null;async function submit(e){e.preventDefault();const q=i=>document.getElementById(i),m=q('eq-m'),em=q('eq-e').value.trim(),pw=q('eq-p').value,b=q('eq-go');if(!em||!pw){m.textContent='Enter your email and password.';(em?q('eq-p'):q('eq-e')).focus();return}
+ b.disabled=true;b.textContent='Signing in…';m.textContent='';
+ try{const was=me&&me.uid;keep(slim(await auth('token?grant_type=password',{email:em,password:pw})));ended=false;if(was){const n=await call('eq_me');if(n.uid!==was)return location.reload();open();sync().catch(()=>{});return}if(done)done()}
+ catch(x){if(!q('eq-m'))return;q('eq-m').textContent=x.net?x.message:x.code==='invalid_credentials'||x.status===400?'That email or password is not right.':x.status===429?'Too many tries. Wait a minute, then try again.':x.message;b.disabled=false;b.textContent='Sign in';q('eq-p').focus();q('eq-p').select()}}
+async function signOut(){if(window.eqFlush)await window.eqFlush().catch(()=>{});const t=S&&S.access_token;keep(null);me=null;if(t)await auth('logout?scope=local',null,'POST',t).catch(()=>{});location.reload()}
+async function start(){load();for(;;){if(!S){gate('in');await new Promise(r=>done=r)}
+ gate('load');try{me=await call('eq_me');if(!me.role){me=null;gate('no');return new Promise(()=>{})}await loadAll();open();ready();pulse();return}
+ catch(e){me=null;if(e.out){keep(null);gate('in',e.message);await new Promise(r=>done=r);continue}if(G&&G.dataset.m==='no')return new Promise(()=>{});gate('err',e.message);return new Promise(()=>{})}}}
+addEventListener('storage',e=>{if(e.key===SK){load();if(!S&&me)location.reload()}});
+addEventListener('pagehide',()=>{closing=true});addEventListener('pageshow',()=>{closing=false});
+addEventListener('beforeunload',e=>{if(!me)return;const d=window.eqDirty&&window.eqDirty();if(d)window.eqFlush();if(d||pending){e.preventDefault();e.returnValue=''}});
+let st=null;const begin=()=>st||(st=start());
+return{ready:isReady,desk,file,signOut,call,write,pull,loadAll,get me(){return me},
+ password:p=>auth('user',{password:p},'PUT',S.access_token),
+ api:{use:async k=>{await begin();return k==='db'?db:{id:async()=>me.uid,isOwner:async()=>me.owner}}}}
+})();
+if(window.EQ)window.claude=EQ.api;
+</script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /*KCAL*/
@@ -479,8 +588,12 @@ function run(id,f,rl,v){if(!avail(f,rl).includes(id))return{err:'This FER is now
  case'T14':e=rs()||(f.billing=='INVOICED'?'Revert the invoice first.':'')||(inClaim(f.no)?'FER Nº '+f.no+' is in claim '+inClaim(f.no)+'. Reject or cancel that claim first.':'');if(!e){vd(['eng','cust','sup']);n.so='PENDING';n.exc=null;n.billing='NOT_APPLICABLE';n.ret=v.reason.trim();n.status='RETURNED';lg('Reopened','RETURNED',n.ret)}break;
  case'T15':e=rs();if(!e){n.inv=null;n.billing='FOR_INVOICING';lg('Invoice reverted',n.status,v.reason.trim())}break}
  return e?{err:e}:{f:n}}
-async function persist(n){if(db){const s=await db.doc('fers/'+n.no).get();if(s.exists&&s.data().ver!==n.ver)throw Error('This FER was changed by someone else. Reload it.')}n.ver++;D.set(String(n.no),cl(n));if(db)await db.doc('fers/'+n.no).set(n)}
-async function nextNo(){if(!db){try{await xSync()}catch(e){}return NC++}const ref=db.doc('meta/counter');for(let i=0;i<8;i++){const a=await ref.acquire({holder:uid+Math.random(),ttlMs:1000});if(a.acquired){const s=await ref.get(),n=s.exists?s.data().next:57875;await ref.set({next:n+1});return n}await new Promise(r=>setTimeout(r,450))}throw Error('Numbering is busy. Try again.')}
+let pq=Promise.resolve();const eqW=new Set(),eqB={};
+function persist(n){if(!db){n.ver++;D.set(String(n.no),cl(n));return Promise.resolve()}const r=pq.then(async()=>{const m=cl({...n,ver:n.ver+1});await db.doc('fers/'+n.no).set(m);n.ver=m.ver;eqB[n.no]=JSON.stringify(m.r);D.set(String(n.no),m)});pq=r.catch(()=>{});return r}
+/* A typed report is kept and sent again until the connection is back. When only the crew changed meanwhile, both changes are kept. */
+async function eqKeep(n){if(eqW.has(n))return;eqW.add(n);try{for(let i=0;;){try{return await persist(n)}catch(x){if(x.net||x.out){const m=$('#msg');if(m)m.textContent='Not saved yet. Trying again…';await new Promise(r=>setTimeout(r,4000));continue}
+ if(i++||!/changed by someone else/.test(x.message)||!isE(role))throw x;const s=await db.doc('fers/'+n.no).get(),f=s.exists&&s.data();if(!f||!perm(f).eR||JSON.stringify(f.r)!==eqB[n.no])throw x;const r=n.r;Object.keys(n).forEach(k=>delete n[k]);Object.assign(n,cl(f),{r})}}}finally{eqW.delete(n)}}
+async function nextNo(){if(db&&db.next)return db.next('counter');if(!db){try{await xSync()}catch(e){}return NC++}const ref=db.doc('meta/counter');for(let i=0;i<8;i++){const a=await ref.acquire({holder:uid+Math.random(),ttlMs:1000});if(a.acquired){const s=await ref.get(),n=s.exists?s.data().next:57875;await ref.set({next:n+1});return n}await new Promise(r=>setTimeout(r,450))}throw Error('Numbering is busy. Try again.')}
 function pad(c){const x=c.getContext('2d');let dr=false,pts=0,a0=1e9,a1=-1e9;const clr=()=>{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#111';x.lineWidth=2.5;x.lineCap='round';pts=0;a0=1e9;a1=-1e9};clr();
  const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
  c.onpointerdown=e=>{dr=true;c.setPointerCapture(e.pointerId);const[a,b]=p(e);x.beginPath();x.moveTo(a,b)};
@@ -523,7 +636,7 @@ function liveCalc(){if(!cur)return;const k=calc(cur),o=$('#oth'),t=$('#tot');if(
 function render(force){navR();xNav();if(view=='e'||isX(view))return eRender();if(view=='k')return kRender();if(view=='d')return dRender();if(view=='c')return cRender();if(view=='u')return uRender();renderList();const f=sel&&D.get(String(sel)),ae=document.activeElement;
  if(!force&&ae&&ae.closest&&ae.closest('#detail')&&/INPUT|TEXTAREA/.test(ae.tagName))return;
  if(!f||!vis(f)){if(D.size)sel=null;cur=null;$('#detail').innerHTML=em('tool','Select a FER','Pick one from the list, or create a new service call.');return}
- if(!cur||cur.no!=f.no||cur.ver!=f.ver)cur=cl(f);$('#detail').innerHTML=detail(cur);liveCalc()}
+ if(!cur||cur.no!=f.no||(cur.ver!=f.ver&&!eqW.has(cur)&&!(db&&dfP))){cur=cl(f);eqB[f.no]=JSON.stringify(f.r)}$('#detail').innerHTML=detail(cur);liveCalc()}
 function showErrs(er){document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));$('#errs').innerHTML='<div class="erb"><b>Fix these before signing:</b><ul>'+er.map(x=>'<li>'+esc(x.msg)+'</li>').join('')+'</ul></div>';
  er.forEach(x=>{const el=document.querySelector(`[data-p="${x.p}"]`);if(el)el.classList.add('bad')});const f=document.querySelector(`[data-p="${er[0].p}"]`);if(f){f.scrollIntoView({block:'center'});if(f.focus)f.focus()}}
 async function act(id){if(busy)return;busy=true;try{await act0(id)}finally{busy=false}}
@@ -542,7 +655,7 @@ async function newCall0(){if(!me||role=='guest'||!(me=='OWNER'||EMP[me])||!['dis
 let dfP=false;const flushDraft=()=>{if(dfP&&cur){clearTimeout(tm);draft()}dfP=false};
 async function draft(){dfP=false;if(!cur)return;const p=perm(cur);if(!p.eR&&!p.eH)return;if(!isE(role)&&vh(cur.h).length)return toast('Header incomplete — not saved yet');
  const ho=(D.get(String(cur.no))||{}).h||{};Object.keys(cur.h).forEach(k=>{if(ho[k]===cur.h[k])return;const L=cur.log[cur.log.length-1],t=Date.now();if(L&&L.k==k&&L.who==R[role]&&t-L.at<9e4){L.at=t;L.note=k+': '+L.o+' → '+cur.h[k]}else cur.log.push({at:t,who:R[role],a:'Header changed',from:'',to:cur.status,k,o:ho[k],note:k+': '+ho[k]+' → '+cur.h[k]})});
- try{await persist(cur);$('#msg').textContent='Saved '+new Date().toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'})}catch(x){toast(x.message)}}
+ try{await(db?eqKeep(cur):persist(cur));$('#msg').textContent='Saved '+new Date().toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'})}catch(x){toast(x.message)}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-s],#new,[data-c],[data-ca],[data-cx],[data-v],[data-nf],[data-pf],[data-cm],[data-cl],[data-fc],[data-cu],[data-cue],[data-cud],[data-as],[data-back],[data-na]');if(!t)return;if(t.dataset.na){markAll(t.dataset.na=='all');return}if(t.dataset.as){const k=sel;acting=t.dataset.as;applyId();sel=k;return go('f')}if(t.hasAttribute('data-back')){acting='';applyId();return go('d')}if(t.dataset.cl)return cpy(t.dataset.cl);if(t.dataset.cm){cmo+=+t.dataset.cm;return render(true)}if(t.dataset.pf)return showPV(cur);if(t.dataset.v)return go(t.dataset.v);if(t.dataset.nf)return newCall();if(t.dataset.cx)return cact(t.dataset.cx,CL[csel]);if(t.dataset.cu){if(t.dataset.cu=='new')return cusAdd();cusSel=t.dataset.cu;return render(true)}if(t.dataset.cue)return cusEdit(t.dataset.cue);if(t.dataset.cud)return cusDel(t.dataset.cud);if(t.dataset.fc)return fileClaim(+t.dataset.fc);if(t.dataset.ca)return startClaim({NOT:'OT',NRB:'RMB',NLQ:'LIQ'}[t.dataset.ca]);if(t.dataset.c){csel=+t.dataset.c;if(view!='c')return go('c');return render(true)}if(t.id=='new')return newCall();if(t.dataset.s){flushDraft();sel=+t.dataset.s;cur=null;if(view!='f')return go('f');render(true)}else act(t.dataset.a)});
 document.addEventListener('input',e=>{const el=e.target,p=el.dataset&&el.dataset.p;if(!p||!cur)return;st(cur,p,el.type=='checkbox'?el.checked:el.value);if(p=='r.act.s'||p=='r.act.e')syncAct();liveCalc();dfP=true;clearTimeout(tm);tm=setTimeout(draft,SET.auto*1000)});
 $('#who').onchange=e=>{acting=((e.target.value||'').split(' · ')[0]||'').trim();if(!EMP[acting])acting='';applyId()};
@@ -570,14 +683,14 @@ try{ACC=accClean(JSON.parse(localStorage.getItem('equicom_access_v1')||'null'))}
 const accOT=id=>(ACC[id]&&ACC[id].ot)||NIL,otOpened=(v,o)=>!!v&&v!=='OWNER'&&v!==o&&!!accOT(v)[o];
 const otGrant=c=>c.type=='OT'&&otOpened(me,c.by)&&!(role=='admin'||c.by==me||c.sup==me||c.dh==me||CHAIN.OT[2].includes(role));
 function mergeCL(){CL={...CL0,...CLG}}
-function subGrants(){if(!db)return;UG.forEach(u=>{try{u()}catch(e){}});UG=[];GM={};CLG={};mergeCL();if(!me||me=='OWNER'||role=='guest'||role=='admin')return;
+function subGrants(){if(!db||window.EQ)return;UG.forEach(u=>{try{u()}catch(e){}});UG=[];GM={};CLG={};mergeCL();if(!me||me=='OWNER'||role=='guest'||role=='admin')return;
  Object.keys(accOT(me)).forEach(i=>UG.push(db.collection('claims').where('by','==',i).onSnapshot(s=>{GM[i]=Object.fromEntries(s.docs.map(d=>d.data()).filter(c=>c.type=='OT').map(c=>[c.no,c]));CLG=Object.assign({},...Object.values(GM));mergeCL();render()},()=>{})))}
 async function accPut(n){const j=JSON.parse(JSON.stringify(n));if(db)await db.doc('meta/access').set({map:j});else localStorage.setItem('equicom_access_v1',JSON.stringify(j));ACC=accClean(j);subGrants()}
 const cvis=c=>role=='admin'||c.by==me||c.sup==me||c.dh==me||CHAIN[c.type][2].includes(role)||(c.type=='OT'&&otOpened(me,c.by));
 const ctot=c=>c.type=='OT'?(c.lines.reduce((s,l)=>s+l.min,0)/60).toFixed(2)+' h'+(c.lines.some(l=>l.w!=null)?' ('+c.lines.reduce((s,l)=>s+(l.w||0),0).toFixed(2)+' weighted)':''):c.type=='LIQ'&&c.ca!=null?lqt(c):ph(c.lines.reduce((s,l)=>s+l.amt,0));function lqt(c){const t=Math.round(c.lines.reduce((s,l)=>s+l.amt,0)*100)/100,d=Math.round((c.ca-t)*100)/100;return ph(t)+' spent of '+ph(c.ca)+' advance · '+(d>0?'return '+ph(d)+' to company':d<0?'company owes you '+ph(-d):'fully used')}
 function cav(c,r){const a=[],s=c.status;if(c.by==me&&['DRAFT','RETURNED'].includes(s))a.push('Edit','Submit');if(c.by==me&&(['DRAFT','RETURNED'].includes(s)||(s=='PENDING'&&c.step==0)))a.push('Cancel');if(s=='PENDING'&&apv(c,r))a.push('Approve','Return','Reject');if(s=='APPROVED'&&c.type!='OT'&&r=='acct')a.push('Release');if(s=='RELEASED'&&c.by==me)a.push('Receive');if(c.type!='OT'&&s!='CANCELLED')a.push('Print');return a}
-async function cNext(){if(!db){try{await xSync()}catch(e){}return CN++}const r=db.doc('meta/cc');for(let i=0;i<8;i++){const a=await r.acquire({holder:uid+Math.random(),ttlMs:1000});if(a.acquired){const s=await r.get(),n=s.exists?s.data().next:1001;await r.set({next:n+1});return n}await new Promise(z=>setTimeout(z,450))}throw Error('Numbering is busy. Try again.')}
-async function cpersist(n){if(db){const s=await db.doc('claims/C'+n.no).get();if(s.exists&&s.data().ver!==n.ver)throw Error('This claim was changed by someone else. Reload it.')}n.ver++;CL[n.no]=CL0[n.no]=cl(n);if(db)await db.doc('claims/C'+n.no).set(n)}
+async function cNext(){if(db&&db.next)return db.next('cc');if(!db){try{await xSync()}catch(e){}return CN++}const r=db.doc('meta/cc');for(let i=0;i<8;i++){const a=await r.acquire({holder:uid+Math.random(),ttlMs:1000});if(a.acquired){const s=await r.get(),n=s.exists?s.data().next:1001;await r.set({next:n+1});return n}await new Promise(z=>setTimeout(z,450))}throw Error('Numbering is busy. Try again.')}
+async function cpersist(n){if(db)await db.doc('claims/C'+n.no).set({...n,ver:n.ver+1});n.ver++;CL[n.no]=CL0[n.no]=cl(n)}
 function dupe(type,L,c){const used=new Map();Object.values(CL).forEach(x=>{if(x.type==type&&(!c||x.no!=c.no)&&!['REJECTED','CANCELLED'].includes(x.status))x.lines.forEach(l=>used.set(x.by+'|'+l.fer,x.no))});for(const l of L){const f=D.get(String(l.fer));if(!f||!claimOK(f)||!onJob(f,c?c.by:me))return 'FER Nº '+l.fer+' must be a closed FER that you worked on (customer signed or declined).';{const nt=((f.log||[]).filter(x=>x.a=='Noted by Engineering Supervisor'||/FER (completed|closed)$/.test(x.a)).pop()||{}).at;if(nt&&SET.win>0&&Date.now()-nt>SET.win*864e5)return 'FER Nº '+l.fer+' was closed more than '+SET.win+' days ago and can no longer be claimed.'}const uk=(c?c.by:me)+'|'+l.fer;if(used.has(uk))return 'FER Nº '+l.fer+' is already in your claim '+used.get(uk)+'.'}if(type=='OT'&&new Set(L.map(l=>l.fer)).size<L.length)return 'Each FER can appear once in an overtime claim.';return ''}
 function cfields(type,c){const L=(c&&c.lines)||[],co={'':'— category —',...CAT},F=[],N=NLN(type,c);for(let i=1;i<=N;i++){const l=L[i-1]||{},o={ln:i,hide:i>1&&!(l.cat||l.amt||l.desc||l.date)},o1={...o,sep:i>1};if(type=='OT')F.push(['d'+i,'Date','date',l.date||'',null,o1],['s'+i,'From','time',l.from||'',null,o],['e'+i,'To','time',l.to||'',null,o]);else F.push(['c'+i,'Item '+i+' — Category','sel',co,l.cat,o1],['r'+i,'Description — what you spent on (example: MAGALLANES TO BACLARAN)','text',l.desc||'',null,o],['a'+i,'Amount (₱)','text',l.amt||'',null,o],['v'+i,'Mode / receipt no. (optional, example: JEEP)','text',l.via||'',null,o])}if(type!='OT')F.push(['','','btn','+ Add another item',null,{hide:L.length>=N}],['','Total of all items (computed automatically)','tot']);if(type=='LIQ')F.unshift(['ca','Cash advance received (₱) — required','text',(c&&c.ca!=null)?String(c.ca):'']);if(type!='OT'){const q=(c&&c.rep)||{};F.unshift(['from','Inclusive dates — From (optional)','date',(c&&c.from)||''],['to','To (optional)','date',(c&&c.to)||''],['dest','Destination (optional)','text',(c&&c.dest)||'']);const hr=!!(q.dp||q.pu||q.pn||q.ct),g2={grp:'rep',hide:!hr};F.push(['','','btn','＋ Add representation expense details (optional)',null,{rev:'rep',hide:hr}],['rdp','Representation expense — date and place','text',q.dp||'',null,g2],['rpu','Purpose of expense','text',q.pu||'',null,g2],['rpn','Name of person and company entertained','text',q.pn||'',null,g2],['rct','Contact number','text',q.ct||'',null,g2])}F.push(['note','Remarks (optional)','text',(c&&c.note)||'']);return F}
 function parse(type,v,c){const L=[],N=NLN(type,c),f0=+window.PRE||(c&&c.lines[0]&&c.lines[0].fer)||0;let err='';if(!f0)return{L,err:'No FER selected. Close this form and start again from a FER.'};if(type=='LIQ'){const a=mny(v.ca);if(a===null||isNaN(a)||a<=0)return{L,err:'Cash advance is required. Enter the cash advance you received (above 0, max 9,999,999.99, 2 decimals).'}}for(let i=1;i<=N;i++){if(!(i==1||(type=='OT'?v['s'+i]||v['e'+i]||v['d'+i]:v['c'+i]||v['a'+i]||(v['r'+i]||'').trim()||(v['v'+i]||'').trim())))continue;const n=(c&&c.lines[i-1]&&c.lines[i-1].fer)||f0;if(type=='OT'){const d=v['d'+i],s=v['s'+i],e=v['e'+i];if(!/^\d{4}-\d\d-\d\d$/.test(d||'')||d>today()){err='Line '+i+': OT date is required and cannot be in the future.';break}if(!s||!e){err='Line '+i+': enter the From and To times.';break}const r=otc(d,s,e,L.filter(x=>x.date==d).reduce((a,x)=>a+x.wk,0));if(typeof r=='string'){err='Line '+i+': '+r;break}L.push({fer:n,date:d,from:s,to:e,...r})}else{const a=mny(v['a'+i]);if(!v['c'+i]){err='Item '+i+': choose a category.';break}if(!(v['r'+i]||'').trim()){err='Item '+i+': describe what you spent on (example: MAGALLANES TO BACLARAN).';break}if(a===null||isNaN(a)||a<=0){err='Item '+i+': amount must be above 0 (max 9,999,999.99, 2 decimals).';break}if(CAP[v['c'+i]]>0&&a>CAP[v['c'+i]]){err='Item '+i+': '+CAT[v['c'+i]]+' is limited to '+ph(CAP[v['c'+i]])+' per item.';break}L.push({fer:n,cat:v['c'+i],amt:a,desc:(v['r'+i]||'').trim().slice(0,120),via:(v['v'+i]||'').trim().slice(0,40)})}}if(!err&&!L.length)err='Add at least one line.';if(!err&&type!='OT'){const a1=v.from||'',b1=v.to||'',ok=z=>/^\d{4}-\d\d-\d\d$/.test(z);if((a1&&!ok(a1))||(b1&&!ok(b1)))err='Inclusive dates must be valid dates.';else if(a1&&b1&&b1<a1)err='The “To” date cannot be before the “From” date.'}if(!err&&type=='LIQ'){const a=mny(v.ca);if(a===null||isNaN(a)||a<=0)err='Enter the cash advance you received (above 0, max 9,999,999.99, 2 decimals).'}return{L,err}}
@@ -591,15 +704,15 @@ function cRender(){$('#new').hidden=true;const a=Object.values(CL).filter(cvis).
 const inClaim=no=>{const c=Object.values(CL).find(x=>!['REJECTED','CANCELLED'].includes(x.status)&&x.lines.some(l=>l.fer==no));return c?c.no:''};
 const apv=(c,r)=>c.by!=me&&(c.step==0?c.sup==me||(role=='admin'&&(EMP[c.sup]||{}).off):c.step==1?c.dh==me||(role=='admin'&&(EMP[c.dh]||{}).off):CHAIN[c.type][2].includes(r));
 let U=[],asking=false;
-function sub(){U.forEach(u=>{try{u()}catch(e){}});U=[];UG.forEach(u=>{try{u()}catch(e){}});UG=[];GM={};CLG={};CL0={};if(!db){if(!CUS.size)[['Acme Corporation','Ayala Ave, Makati City','Maria Santos','0917 123 4567'],['Globex Philippines','Ortigas Center, Pasig City','Jose Reyes','0918 222 3344'],['Initech Inc.','BGC, Taguig City','Ana Cruz','0920 555 6677']].forEach(([n,a,c,ph],i)=>CUS.set('demo'+i,{id:'demo'+i,name:n,addr:a,contact:c,phone:ph,email:'',note:''}));return render(true)}D=new Map();CL={};SDOC=new Map();if(role=='guest')return render(true);const C=db.collection('fers'),K=db.collection('claims'),all=['dispatcher','admin','head_eng'].includes(role),Q=role=='eng'?C.where('crew','array-contains',me):role=='sup'?C.where('sup','==',me):role=='dhead'?C.where('dh','==',me):role=='billing'?C.where('status','==','NOTED'):all?C.orderBy('no','desc').limit(400):null,cq=role=='eng'?K.where('by','==',me):['admin','hr','head_eng','acct'].includes(role)?K.orderBy('no','desc').limit(400):role=='sup'?K.where('sup','==',me):role=='dhead'?K.where('dh','==',me):null;
- if(Q&&role=='eng'){const M1=new Map(),M2=new Map(),mg=()=>{D=new Map([...M1,...M2]);render()},er=e=>toast('Data error: '+(e.message||e.code));U.push(Q.onSnapshot(s=>{M1.clear();s.docs.forEach(d=>M1.set(d.id,d.data()));mg()},er));U.push(C.where('eng','==',me).onSnapshot(s=>{M2.clear();s.docs.forEach(d=>M2.set(d.id,d.data()));mg()},er))}else if(Q)U.push(Q.onSnapshot(s=>{D=new Map(s.docs.map(d=>[d.id,d.data()]));render()},e=>toast('Data error: '+(e.message||e.code))));
+function sub(){U.forEach(u=>{try{u()}catch(e){}});U=[];UG.forEach(u=>{try{u()}catch(e){}});UG=[];GM={};CLG={};CL0={};if(!db){if(!CUS.size)[['Acme Corporation','Ayala Ave, Makati City','Maria Santos','0917 123 4567'],['Globex Philippines','Ortigas Center, Pasig City','Jose Reyes','0918 222 3344'],['Initech Inc.','BGC, Taguig City','Ana Cruz','0920 555 6677']].forEach(([n,a,c,ph],i)=>CUS.set('demo'+i,{id:'demo'+i,name:n,addr:a,contact:c,phone:ph,email:'',note:''}));return render(true)}D=new Map();CL={};SDOC=new Map();if(role=='guest')return render(true);const C=db.collection('fers'),K=db.collection('claims'),Q=C,cq=K;
+ U.push(Q.onSnapshot(s=>{D=new Map(s.docs.map(d=>[d.id,d.data()]));render()},e=>toast('Data error: '+(e.message||e.code))));
  if(cq)U.push(cq.onSnapshot(s=>{CL0=Object.fromEntries(s.docs.map(d=>[d.data().no,d.data()]));mergeCL();render()},()=>{}));
  U.push(db.collection('notes').orderBy('at','desc').limit(200).onSnapshot(s=>{NT=s.docs.map(d=>({id:d.id,...d.data()}));bell()},()=>{}));U.push(db.collection('customers').onSnapshot(s=>{CUS=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(view=='u')render()},()=>{}));U.push(db.collection('sdocs').onSnapshot(s=>{SDOC=new Map(s.docs.map(d=>[d.id,d.data()]));if(isSD(view)||view=='f')render()},()=>{}));U.push(db.doc('meta/sdmail').onSnapshot(s=>{SDM={...SDM_DEF,...(s.exists?s.data():{})}},()=>{}));U.push(db.doc('meta/items').onSnapshot(s=>{LI=s.exists?(s.data().list||[]):[];render()},()=>{}));U.push(db.collection('loans').onSnapshot(s=>{LN=new Map(s.docs.map(d=>[d.data().id,d.data()]));render();bell()},()=>{}));subGrants();render(true)} function applyId(){flushDraft();if(acting&&EMP[acting]){me=acting;role=EMP[acting].role}else if(isOwner){me='OWNER';role='admin'}else if(linked&&EMP[linked]&&!EMP[linked].off){me=linked;role=EMP[linked].role}else{me='';role='guest'}
  $('#who').hidden=!isOwner;$('#adm').hidden=!(isOwner||role=='admin');$('#me').textContent=me?nm(me)+' · '+(RL[role]||role):'Not linked';
  $('#emps').innerHTML=Object.values(EMP).slice(0,3000).map(e=>`<option value="${esc(e.id)} · ${esc(e.name)} · ${RL[e.role]}">`).join('');
  const ik=me+'|'+role;if(ik==applyId.k){navR();bell();if(role=='guest'&&!isOwner&&Object.keys(EMP).length&&!asking)linkPrompt();return}applyId.k=ik;cur=null;sel=null;csel=null;sf={billing:'INV'}[role]||'';$('#sf').value=sf;sub();bell();sgLoad();
  if(role=='guest'&&!isOwner&&Object.keys(EMP).length&&!asking)linkPrompt()}
-async function linkPrompt(){asking=true;try{const v=await ask('Who are you?',[['id','Your Employee ID','text']],'<p class=mu>Enter your Employee ID from the company roster. Admin can correct it later.</p>',x=>{const e=EMP[(x.id||'').trim()];return !e?'Employee ID not found.':e.off?'This employee account is inactive. Ask Admin.':''});if(!v)return;linked=v.id.trim();if(db)await db.doc('links/'+uid).set({emp:linked});applyId()}finally{asking=false}}
+async function linkPrompt(){if(window.EQ)return;asking=true;try{const v=await ask('Who are you?',[['id','Your Employee ID','text']],'<p class=mu>Enter your Employee ID from the company roster. Admin can correct it later.</p>',x=>{const e=EMP[(x.id||'').trim()];return !e?'Employee ID not found.':e.off?'This employee account is inactive. Ask Admin.':''});if(!v)return;linked=v.id.trim();if(db)await db.doc('links/'+uid).set({emp:linked});applyId()}finally{asking=false}}
 function sample(){return[['H1','dhead','Engineering','Ramon Castro'],['HR1','hr','HR','Liza Mendoza'],['AC1','acct','Accounting','Grace Aquino'],['DP1','dispatcher','Service Desk','Paolo Rivera'],['BL1','billing','Accounting','Nina Flores'],['S1','sup','Engineering North','Marco Dizon'],['E001','eng','Engineering North','Carlo Ramos','S1'],['E002','eng','Engineering North','Bea Torres','S1']].map(([id,role,dept,name,boss])=>({id,name,role,dept,sup:boss||'',head:role=='eng'||role=='sup'?'H1':''}))}
 function parseCsv(t){const L=[],seen=new Set();let err='';t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach((ln,i)=>{if(err)return;const p=ln.split(',').map(s=>s.trim());if(i==0&&/^id$/i.test(p[0]))return;const[id,name,r,dept,sup,head]=p;if(!id||!name||!RL[r]){err='Line '+(i+1)+': need id, name and a valid role.';return}if(seen.has(id)){err='Line '+(i+1)+': duplicate id '+id+'.';return}seen.add(id);L.push({id,name,role:r,dept:dept||'',sup:sup||'',head:head||''})});if(!err)L.forEach(e=>{if((e.sup&&!seen.has(e.sup))||(e.head&&!seen.has(e.head))||e.sup==e.id||e.head==e.id)err='Check the supervisor and head ids for '+e.id+'.'});if(!err&&!L.length)err='No employees found.';return{L,err}}
 $('#adm').onclick=()=>go('e');
@@ -615,7 +728,7 @@ async function openSet(){if(!(isOwner||role=='admin'))return toast('Only Admin c
  if(!v)return;try{const nx=(v.nx||'').trim()?+v.nx.trim():0;if(nx){if(db){const r=db.doc('meta/counter'),s=await r.get(),cu=s.exists?s.data().next:57875;if(nx<cu)return toast('Next FER No. can only be raised (currently '+cu+').');await r.set({next:nx})}else{if(nx<NC)return toast('Next FER No. can only be raised (currently '+NC+').');NC=nx}}
   SET=out;if(db)await db.doc('meta/settings').set(SET);applySet();render(true);toast('Settings saved')}catch(x){toast(x.message)}}
 $('#nset').onclick=openSet;
-$('#av').onclick=()=>{const e=EMP[me]||{};ask('My profile',[],`<div class=rep>${[['Name',nm(me)],['Employee ID',me||'—'],['Role',RL[role]||'Guest'],['Department',e.dept||'—'],['Immediate superior',nm(e.sup)||'—'],['Department head',nm(e.head)||'—']].map(([a,b])=>`<div class=tr><span class=mu>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`,null,{info:1})};
+$('#av').onclick=()=>{const e=EMP[me]||{};ask('My profile',[],`<div class=rep>${[['Name',nm(me)],['Employee ID',me||'—'],['Role',RL[role]||'Guest'],['Department',e.dept||'—'],['Immediate superior',nm(e.sup)||'—'],['Department head',nm(e.head)||'—']].map(([a,b])=>`<div class=tr><span class=mu>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${window.EQ?'<div class=em-bt style="margin-top:16px;justify-content:flex-start"><button type=button class=b data-eqpw>Change password</button><button type=button class=b data-eqout>Sign out</button></div>':''}`,null,{info:1,open:e=>e.target.closest('[data-eqpw]')?eqPassword:e.target.closest('[data-eqout]')?EQ.signOut:null})};
 applySet();
 async function editEmp(){let out;const v=await ask('Add or edit one employee',[['id','Employee ID (an existing ID edits that person)','text',''],['name','Full name','text',''],['role','Role','sel',RL],['dept','Department','text',''],['sup','Immediate superior ID (optional)','text',''],['head','Department head ID (optional)','text',''],['off','Status','sel',{0:'Active',1:'Inactive (cannot sign in or be assigned)'}]],'<p class=mu>To change someone, type their existing ID and fill in every field again.</p>',x=>{const id=(x.id||'').trim(),n=(x.name||'').trim(),s=(x.sup||'').trim(),h=(x.head||'').trim();if(!/^[A-Za-z0-9_-]{1,20}$/.test(id))return 'Employee ID: 1–20 letters, numbers, - or _.';if(n.length<2||n.length>80)return 'Full name is required (2–80 characters).';if(!RL[x.role])return 'Choose a role.';if(s&&(!EMP[s]||s==id))return 'Immediate superior ID not found.';if(h&&(!EMP[h]||h==id))return 'Department head ID not found.';if(id==me&&x.off=='1')return 'You cannot deactivate yourself.';out={id,name:n,role:x.role,dept:(x.dept||'').trim().slice(0,60),sup:s,head:h,off:x.off=='1'};return ''});
  if(!v)return;try{const L=Object.values(EMP).filter(e=>e.id!=out.id).concat(out);if(db)await db.doc('meta/roster').set({list:L});else{EMP=Object.fromEntries(L.map(e=>[e.id,e]));applyId()}toast(out.name+' saved')}catch(x){toast(x.message)}}
@@ -720,7 +833,7 @@ function dRender(){const F=[...D.values()].filter(vis),C=Object.values(CL).filte
  <div class=card><h3>Recent FERs</h3>${F.sort((a,b)=>b.no-a.no).slice(0,4).map(f=>`<div class=ev role=button tabindex=0 data-s='${f.no}'><div class=av>${ini(f.h.customer)}</div><div><b>${esc(f.h.customer)}</b><br><small>FER Nº ${f.no} · ${esc(f.h.machine)}</small></div></div>`).join('')||'<p class=mu>No FERs yet.</p>'}</div></div></div>`}
 function fcl(f){const a=Object.values(CL).filter(c=>cvis(c)&&c.lines.some(l=>l.fer==f.no));return a.length?`<div class="rep"><b>Claims from this FER</b>${a.map(c=>`<div class="lg"><button class="b" data-c="${c.no}">Claim ${c.no}</button> ${CT[c.type]} · ${CS[c.status]} · ${ctot(c)}</div>`).join('')}</div>`:''}
 async function fileClaim(no){return startClaim(null,no)}
-$('#tab').onclick=()=>go('f');{const o=dRender;dRender=function(){o();const k=document.querySelector('#dash .kps');if(k)k.insertAdjacentHTML('beforeend',banners())}}$('#hb').onclick=()=>{if(innerWidth>900){const c=document.querySelector('.shell').classList.toggle('col');$('#hb').setAttribute('aria-expanded',!c)}else $('#nav').classList.toggle('open')};$('#ne').onclick=()=>go('e');$('#nb').onclick=()=>$('#bell').click();$('#ns').onclick=()=>{go('f');$('#q').focus()};$('#nl').onclick=async()=>{if(isOwner)return toast('You are the owner — use Act as employee.');linked='';try{if(db)await db.doc('links/'+uid).delete()}catch(e){}applyId()};
+$('#tab').onclick=()=>go('f');{const o=dRender;dRender=function(){o();const k=document.querySelector('#dash .kps');if(k)k.insertAdjacentHTML('beforeend',banners())}}$('#hb').onclick=()=>{if(innerWidth>900){const c=document.querySelector('.shell').classList.toggle('col');$('#hb').setAttribute('aria-expanded',!c)}else $('#nav').classList.toggle('open')};$('#ne').onclick=()=>go('e');$('#nb').onclick=()=>$('#bell').click();$('#ns').onclick=()=>{go('f');$('#q').focus()};$('#nl').onclick=async()=>{if(window.EQ)return EQ.signOut();if(isOwner)return toast('You are the owner — use Act as employee.');linked='';try{if(db)await db.doc('links/'+uid).delete()}catch(e){}applyId()};
 $('#th').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';try{localStorage.setItem('fer_theme',r.dataset.theme)}catch(e){}};try{const t=localStorage.getItem('fer_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}$('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $('#dt').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});go('d');
 render(true);
@@ -987,12 +1100,12 @@ setInterval(autosave,3000);addEventListener('pagehide',()=>{flushDraft();saveNow
 (async()=>{if(!xLocal()||!window.indexedDB){XS.ready=true;XS.err=xLocal()?'Autosave is not available in this browser. Use Download backup.':'';return}
  try{const s=await idbGet('state');XS.on=true;if(s&&s.app=='equicom-fer'){applyState(s,true);XS.had=true;XS.k=s.at;XS.last=JSON.stringify({...snap(),at:0})}}catch(x){XS.err='Autosave is not available in this browser. Use Download backup.'}
  XS.ready=true})();
-function bkDl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snap())],{type:'application/json'}));a.download='equicom_backup_'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}
+function bkDl(){if(window.EQ)return eqBkDl();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snap())],{type:'application/json'}));a.download='equicom_backup_'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}
 async function bkRead(f){BK.p=null;BK.err='';BK.ack='';try{const o=JSON.parse(await f.text());if(!o||o.app!='equicom-fer'||!Array.isArray(o.D)||!Array.isArray(o.CL))throw 0;BK.p={o}}catch(x){BK.err='That file is not an Equicom backup.'}eRender()}
-async function bkRestore(){const p=BK.p;if(!p||BK.ack.trim()!='RESTORE')return;applyState(p.o,false);BK.p=null;BK.ack='';XS.last='';await autosave();logAct('Restored data from a backup file');toast('Backup restored');eRender()}
+async function bkRestore(){if(window.EQ)return eqBkUp();const p=BK.p;if(!p||BK.ack.trim()!='RESTORE')return;applyState(p.o,false);BK.p=null;BK.ack='';XS.last='';await autosave();logAct('Restored data from a backup file');toast('Backup restored');eRender()}
 async function bkErase(){XS.on=false;try{localStorage.removeItem('equicom_roster_v1');localStorage.removeItem('equicom_audit_v1');localStorage.removeItem('equicom_access_v1');localStorage.removeItem('equicom_examples_v1')}catch(x){}
  try{await new Promise(r=>{const q=indexedDB.deleteDatabase('equicom_fer');q.onsuccess=q.onerror=q.onblocked=()=>r()})}catch(x){}location.reload()}
-function bkPage(){const loc=xLocal(),n=[['FERs',D.size],['Claims',Object.keys(CL).length],['Customers',CUS.size],['Employees',Object.keys(EMP).length],['Activity entries',AUD.length],['Service documents',SDOC.size]],p=BK.p,
+function bkPage(){if(window.EQ)return eqBackup();const loc=xLocal(),n=[['FERs',D.size],['Claims',Object.keys(CL).length],['Customers',CUS.size],['Employees',Object.keys(EMP).length],['Activity entries',AUD.length],['Service documents',SDOC.size]],p=BK.p,
  st=!loc?'Your data is stored in the shared Equicom database. Backups here are download-only.':XS.err?`<span class=em-er>${esc(XS.err)}</span>`:XS.on?(XS.at?'Autosave is on. Last saved '+new Date(XS.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'.':'Autosave is on. Changes are saved a few seconds after you make them.'):'Autosave is starting…';
  return `<div class=em-h><div><h2>Data &amp; backup</h2><p>Autosave keeps FERs, claims, customers, teams and settings in this browser between visits. A backup file lets you move or recover everything.</p></div></div>
  <div class=in-k style="grid-template-columns:repeat(6,minmax(0,1fr))">${n.map(([t,v])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>
@@ -1038,8 +1151,8 @@ const lMd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Manila'}),
   :`<span class="ln-s v">${LSTAT.VOID}</span>`;
 
 function lNote(to,msg){const x={to:[...new Set(to)].filter(t=>t&&t!=me),fer:0,msg,at:Date.now(),read:{}};if(!x.to.length)return;if(db)db.collection('notes').add(x).catch(()=>{});else{NT.push(x);bell()}}
-async function lpersist(n){if(db){const s=await db.doc('loans/'+n.id).get();if(s.exists&&s.data().ver!==n.ver)throw Error('This record was changed by someone else. Reload it.')}n.ver++;LN.set(n.id,cl(n));if(db)await db.doc('loans/'+n.id).set(n)}
-async function liEdit(fn){try{let base=LI;if(db){const s=await db.doc('meta/items').get();base=s.exists?(s.data().list||[]):[]}const L=fn(base.map(x=>({...x})));if(db)await db.doc('meta/items').set({list:L});LI=L;render(true);return true}catch(x){toast('Could not save: '+(x.message||'try again'));return false}}
+async function lpersist(n){if(db)await db.doc('loans/'+n.id).set({...n,ver:n.ver+1});n.ver++;LN.set(n.id,cl(n))}
+async function liEdit(fn){for(let i=0;db&&i<4;i++){try{const s=await db.doc('meta/items').get(),L=fn((s.exists?(s.data().list||[]):[]).map(x=>({...x})));await db.doc('meta/items').set({list:L});LI=L;render(true);return true}catch(x){if(x.stale&&i<3)continue;toast('Could not save: '+(x.message||'try again'));return false}}try{let base=LI;if(db){const s=await db.doc('meta/items').get();base=s.exists?(s.data().list||[]):[]}const L=fn(base.map(x=>({...x})));if(db)await db.doc('meta/items').set({list:L});LI=L;render(true);return true}catch(x){toast('Could not save: '+(x.message||'try again'));return false}}
 
 function lActs(l){const a=[],B=(k,t,c)=>a.push(`<button class="b em-sm${c?' '+c:''}" data-la=${k} data-li="${esc(l.id)}">${t}</button>`);
  if(l.st=='OUT'&&l.by==me)B('ret','I gave it back');
@@ -1427,14 +1540,8 @@ const SDT={
  TR:{v:'tr',n:'Technical Report',pl:'Technical Reports',nw:'New technical report',done:'Submitted',mk:'Mark as submitted',ic:'doc'},
  WC:{v:'wc',n:'Warranty Claim',pl:'Warranty Claims',nw:'New warranty claim',done:'Sent',mk:'Mark as sent',ic:'shield'},
  RQ:{v:'rq',n:'Request for Quotation',pl:'Request for Quotation',nw:'New quotation request',done:'Sent',mk:'Mark as sent',ic:'tag'}};
-const SDCONF='Distribution of this document is limited to TSD /EQUICOM INC. Access should only be granted to those with a need to know. If you have any questions pertaining to the distribution of this document, please contact Erwin Nuguid / Edward Tiu /Herbert Torralba';
-const SDM_DEF={
- trConf:SDCONF, trTo:'Erwin Nuguid',trNoted:'Erwin Nuguid',trNotedT:'TSG Senior Manager',
- wcTo:'Rachani Nuyad Jr <rnuyad@equicom.com>, Kris Darlene Amante <kdamante@equicom.com>',
- wcCc:'"Equicom, Inc. - Technical Support group" <desktopsupportgroup@equicom.com>',
- wcSig1:'Equicom Inc. - 2/f ODC International Plaza Bldg 219,',wcSig2:'Salcedo, Legazpi Village, Makati, Metro Manila',
- rqTo:'Kris Darlene Amante <kdamante@equicom.com>, Rachani Nuyad Jr <rnuyad@equicom.com>',
- rqCc:'"Equicom, Inc. - Technical Support group" <desktopsupportgroup@equicom.com>, Ellen Mae Vasquez <emvasquez@equicom.com>'};
+const SDCONF='Distribution of this document is limited to TSD /EQUICOM INC. Access should only be granted to those with a need to know. If you have any questions pertaining to the distribution of this document, please contact TSD / EQUICOM INC.';
+const SDM_DEF={trConf:SDCONF,"trTo":"","trNoted":"","trNotedT":"TSG Senior Manager","wcTo":"","wcCc":"","wcSig1":"","wcSig2":"","rqTo":"","rqCc":""}; /* real names and addresses are kept in the database: meta/sdmail */
 var SDM={...SDM_DEF};
 const isSD=v=>!!SDV[v];
 const sdCan=()=>['eng','sup','dhead','dispatcher','admin','head_eng'].includes(role);
@@ -2213,7 +2320,7 @@ function detail(e){const own=e.id==='OWNER',E=own?[]:engs(e),pg=PG.map(([k,t])=>
  const lim=own?[]:[...(FULLF.includes(e.role)?[]:['Can see FERs: '+FER[e.role]]),...(full?[]:['Can see OT files: '+OTX[e.role]+(g.length?', plus the files you opened':'')]),...(e.role=='admin'?[]:['Can see claims: '+CLX[e.role]])];
  return `<div class=em-h><div><button class="b em-sm" data-umsel="" style="margin-bottom:8px">← All users</button><h2>${esc(e.name)}</h2><p>${esc(sub)}</p></div><div class=em-bt>${own?'':`<button class="b p" data-umas="${esc(e.id)}">See what ${esc(e.name.split(' ')[0])} sees</button><button class=b data-umemp=1>Open Employees</button>`}</div></div>
  ${own?'<div class=um-note>You are the Owner. You can open everything, and you decide which files other people can open. Owner access cannot be restricted.</div>':''}
- <div class=um-g><section class=um-c style="grid-column:1/-1"><h3>OT files</h3><p class=mu>${own?'':'Each person sees their own OT file. Other engineers’ files stay closed until you open them here. Opened files are read-only.'}</p>${ot}</section>
+ <div class=um-g>${own||!window.EQ?'':eqMail(e)}<section class=um-c style="grid-column:1/-1"><h3>OT files</h3><p class=mu>${own?'':'Each person sees their own OT file. Other engineers’ files stay closed until you open them here. Opened files are read-only.'}</p>${ot}</section>
  <section class=um-c><h3>Access</h3><p class=mu>Pages they can open</p>${pg.filter(p=>p[2]).map(p=>chip(p[1],'ok')).join('')}${g.length&&!full?`<p class=mu style="margin-top:10px">Opened by you</p>${g.map(i=>chip(nm(i)+'’s OT file','op')).join('')}`:''}</section>
  <section class=um-c><h3>Restrictions</h3>${own?'<p class=mu>None. Nothing is blocked for the Owner.</p>':`${no.length?`<p class=mu>Pages blocked</p>${no.map(t=>chip(t,'no')).join('')}`:''}${lim.length?`<p class=mu style="margin-top:10px">Limits on what they can see</p><ul>${lim.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${!no.length&&!lim.length?'<p class=mu>None.</p>':''}`}</section></div>`}
 function umPage(){if(!isOwner)return em('shield','Owner only','Only the Owner can manage user access.');
@@ -2239,24 +2346,24 @@ function tag(){if(view!='c')return;document.querySelectorAll('#list .it[data-c]'
 <script>
 /* ===== SERVICE DESK (own section, not the Agent Room): tickets and call requests sent by the Equicom Service Portal =====
    Link: the portal and this page share two lists, ec_t (tickets) and ec_calls (call requests), in this site's browser storage.
-   For a real server set API_BASE to the same URL as the portal's API_BASE. Contract (staff scope):
+   Online, EQ.desk (top of this file) carries the same calls to the shared database. Contract (staff scope):
    GET /tickets?scope=all, PATCH /tickets/:no/status {status,note,by}, GET /calls, PATCH /calls/:id {status,by},
    PUT /availability {id,name,on} (repeated every 20 s while Available; the server drops an entry 2 min after its last PUT), GET /availability -> {count,names}. ===== */
 (()=>{
-const TK='ec_t',CK='ec_calls',API_BASE='',
+const TK='ec_t',CK='ec_calls',API_BASE=window.EQ?'online':'',
 ST={pending:['Pending','wn'],ongoing:['In progress','ac'],completed:['Resolved','ok'],cancelled:['Cancelled','bd']},
 CS={waiting:['Waiting','wn'],called:['Called back','ac'],closed:['Closed','ok']},
 NEXT={pending:['ongoing','cancelled'],ongoing:['completed','cancelled']},CNEXT={waiting:['called','closed'],called:['closed']},V={tab:'t',q:'',f:'',sel:''};
 let T=[],C=[],err='';
 const svCan=()=>isOwner||sdCan(),
 rd=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},wr=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
-rq=async(p,m,b)=>{const r=await fetch(API_BASE+p,{method:m||'GET',credentials:'include',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw Error('HTTP '+r.status);return r.status==204?null:r.json()},
+rq=window.EQ?EQ.desk:async(p,m,b)=>{const r=await fetch(API_BASE+p,{method:m||'GET',credentials:'include',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw Error('HTTP '+r.status);return r.status==204?null:r.json()},
 bg=(s,m)=>{const x=m[s]||[s,''];return `<span class="sv-b ${x[1]}">${esc(x[0])}</span>`},last=t=>(t.log||[]).slice(-1)[0]||{at:t.created,n:''},
 open=()=>T.filter(t=>t.status=='pending').length+C.filter(c=>c.status=='waiting').length;
 IC.sv="<path d='M3 14v-2a9 9 0 0 1 18 0v2M3 14h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zM21 14h-3a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 0 2-2zM21 19a4 4 0 0 1-4 4h-3'/>";
 function badge(){const b=document.getElementById('nsv');if(!b)return;b.hidden=!svCan();const n=open();b.innerHTML=ic('sv')+'<span>Service Desk</span>'+(n?`<b class=sv-n>${n}</b>`:'')}
-async function load(){try{if(API_BASE){[T,C]=await Promise.all([rq('/tickets?scope=all'),rq('/calls')])}else{T=rd(TK);C=rd(CK)}err=''}catch(x){err='Could not reach the portal server. Showing the last data received.'}
- T=(Array.isArray(T)?T:[]).filter(t=>t&&t.no&&!t.demo).sort((a,b)=>String(b.created).localeCompare(String(a.created)));C=(Array.isArray(C)?C:[]).filter(c=>c&&c.id).sort((a,b)=>String(b.at).localeCompare(String(a.at)));badge();if(API_BASE)avLoad().then(()=>{if(view=='sv')eRender()});if(view=='sv')eRender()}
+async function load(){if(API_BASE&&!svCan())return;const was=JSON.stringify([T,C,AVN,AVL,err]);try{if(API_BASE){[T,C]=await Promise.all([rq('/tickets?scope=all'),rq('/calls')]);await avLoad()}else{T=rd(TK);C=rd(CK)}err=''}catch(x){err='Could not reach the server. Showing the last data received.'}
+ T=(Array.isArray(T)?T:[]).filter(t=>t&&t.no&&!t.demo).sort((a,b)=>String(b.created).localeCompare(String(a.created)));C=(Array.isArray(C)?C:[]).filter(c=>c&&c.id).sort((a,b)=>String(b.at).localeCompare(String(a.at)));badge();if(view=='sv'&&(!API_BASE||JSON.stringify([T,C,AVN,AVL,err])!==was))eRender()}
 function row(t){return `<tr><td><button class=em-lk data-svo="${esc(t.no)}">EQ-${esc(t.no)}</button></td><td data-l="Client"><span>${esc(t.name||'—')}<br><small class=mu>${esc(t.mobile?'+63 '+t.mobile:t.email||'')}</small></span></td><td class=sv-is data-l="Issue"><span>${esc(t.desc||'')}</span></td><td data-l="Submitted">${fd(t.created||Date.now())}</td><td data-l="Status">${bg(t.status,ST)}</td><td data-l="Last update"><small class=mu>${fd(last(t).at||Date.now())}</small></td><td><button class="b em-sm" data-svo="${esc(t.no)}" aria-label="Open EQ-${esc(t.no)}">Open</button></td></tr>`}
 function list(){const q=V.q.trim().toLowerCase(),L=T.filter(t=>(!V.f||t.status==V.f)&&(!q||[t.no,'EQ-'+t.no,t.name,t.desc,t.location,t.device,t.asset,t.mobile,t.email].join(' ').toLowerCase().includes(q)));
  return `<div class=em-p><div class=em-tb><input id=sv-q type=search placeholder="Search ticket no., client, issue, device" value="${esc(V.q)}" aria-label="Search tickets"><select id=sv-f aria-label="Filter by status"><option value="">All statuses</option>${Object.entries(ST).map(([k,v])=>`<option value=${k}${V.f==k?' selected':''}>${v[0]}</option>`).join('')}</select></div><div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr><th>Ticket</th><th>Client</th><th>Issue</th><th>Submitted</th><th>Status</th><th>Last update</th><th><span class=vh>Action</span></th></tr></thead><tbody>${L.map(row).join('')||`<tr><td colspan=7 class=mu>${T.length?'No tickets match.':'No portal tickets yet. They appear here as soon as a client submits one.'}</td></tr>`}</tbody></table></div></div>`}
@@ -2268,7 +2375,7 @@ function detail(t){const no=esc(t.no),nx=NEXT[t.status]||[],a=(x,c,l)=>`<button 
  return `<div class=em-h><div><button class="b em-sm" data-svo="" style="margin-bottom:8px">← All tickets</button><h2>EQ-${no} ${bg(t.status,ST)}</h2><p>Submitted ${fd(t.created||Date.now())}</p></div>${acts}</div>
  <div class=um-g><section class=um-c><h3>Issue</h3><dl class=sv-dl>${d('Location',t.location)}${d('Device',t.device)}${d('Property no.',t.asset)}<dt>Description</dt><dd style="white-space:pre-wrap">${esc(t.desc||'—')}</dd></dl></section>
  <section class=um-c><h3>Client</h3><dl class=sv-dl>${d('Name',t.name)}${d('Mobile',t.mobile?'+63 '+t.mobile:'')}${d('Email',t.email)}${d('Landline',t.phone)}</dl></section>
- <section class=um-c><h3>Attachment</h3>${f?`<p style="margin:0">${esc(f.name)} <small class=mu>(${(f.size/1048576).toFixed(1)} MB)</small></p><p class=mu>Only the file name and size travel through the shared browser storage. A server is needed to carry the file itself.</p>`:'<p class=mu style="margin:0">No file attached.</p>'}</section>
+ <section class=um-c><h3>Attachment</h3>${f?`<p style="margin:0">${esc(f.name)} <small class=mu>(${(f.size/1048576).toFixed(1)} MB)</small></p>${API_BASE?f.ok&&t.path?`<button class=b data-eqfile="${esc(t.path)}" data-name="${esc(f.name)}">Download file</button>`:'<p class=mu>The file itself did not arrive. Ask the client to send it again.</p>':'<p class=mu>Only the file name and size travel through the shared browser storage. A server is needed to carry the file itself.</p>'}`:'<p class=mu style="margin:0">No file attached.</p>'}</section>
  <section class=um-c><h3>Activity</h3>${(t.log||[]).slice().reverse().map(l=>`<div class=lg><b>${esc((ST[l.s]||[l.s])[0])}</b> <small class=mu>${fd(l.at)}${l.by?' · '+esc(l.by):''}</small><br>${esc(l.n||'')}</div>`).join('')}</section></div>`}
 function svPage(){if(!svCan())return em('sv','Not available','The Service Desk is for engineers, dispatchers, supervisors and admins.');
  const t=V.sel&&T.find(x=>x.no==V.sel);if(V.sel&&!t)V.sel='';if(t)return detail(t);
@@ -2320,13 +2427,13 @@ eh.addEventListener('change',e=>{if(view=='sv'&&e.target.id=='sv-f'){V.f=e.targe
 {const g0=go;go=function(v){if(v=='sv'){if(!svCan()){toast('The Service Desk is for engineers, dispatchers, supervisors and admins.');v='d'}else{V.sel='';load()}}return g0(v)}}
 {const n0=navR;navR=function(){n0();badge();if(avDrop()&&view=='sv')eRender()}}
 addEventListener('storage',e=>{if(!API_BASE&&(e.key===TK||e.key===CK||e.key===null))load();if(e.key===AK||e.key===null){if(mineId&&!API_BASE&&!avr()[mineId])mineId='';if(view=='sv'&&asig()!==sig)eRender()}});
-if(API_BASE)setInterval(()=>{if(!document.hidden)load()},30000);
+if(API_BASE)setInterval(()=>{if(!document.hidden)load()},6000);
 setInterval(()=>{beat();if(view=='sv'&&asig()!==sig)eRender()},BEAT);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
 addEventListener('pagehide',()=>{if(!mineId)return;const id=mineId;mineId='';
- try{if(API_BASE)fetch(API_BASE+'/availability',{method:'PUT',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({id,name:'',on:false})}).catch(()=>{});else{const o=avr();delete o[id];avw(o)}}catch(e){}});
+ try{if(API_BASE)rq('/availability','PUT',{id,name:'',on:false},true).catch(()=>{});else{const o=avr();delete o[id];avw(o)}}catch(e){}});
 addEventListener('pageshow',e=>{if(e.persisted&&view=='sv')eRender()});
-load();
+if(API_BASE)EQ.ready.then(()=>setTimeout(load,300));else load();
 })();
 </script>
 <script>
@@ -2334,7 +2441,7 @@ load();
 (()=>{
 const q=s=>document.querySelector(s),nav=q('#nav'),wrap=q('.wrap'),lv=q('#lv'),phone=matchMedia('(max-width:760px)'),drawer=matchMedia('(max-width:900px)'),
 CAN='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])',
-shown=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!='hidden',DLG='body>.mo,body>.em-sc,body>#pv,#empv>.em-sc',
+shown=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!='hidden',DLG='body>.mo,body>.em-sc,body>#pv,#empv>.em-sc,#eq-in',
 dialogs=()=>[...document.querySelectorAll(DLG)],focusable=d=>[...d.querySelectorAll(CAN)].filter(shown);
 
 /* A way to find the same control again after a page is drawn anew. */
@@ -2401,5 +2508,41 @@ q('#skip').onclick=e=>{e.preventDefault();heading()};
 {const w=setInterval(()=>{if(XS.ready){clearInterval(w);keepOpen()}},100)}
 render(true);
 })();
+</script>
+<script>
+/* ===== EQUICOM ONLINE: parts of the app that only exist when it uses the shared database ===== */
+if(window.EQ){
+window.eqMe=()=>me;window.eqDirty=()=>dfP||eqW.size>0;window.eqFlush=async()=>{flushDraft();await pq};
+{const b=$('#nl');b.title='Sign out';b.setAttribute('aria-label','Sign out');b.innerHTML="<svg viewBox='0 0 24 24' aria-hidden=true fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/></svg>"}
+/* New password for the person who is signed in */
+window.eqPassword=async()=>{const v=await ask('Change password',[['a','New password (at least 10 characters)','password',''],['b','Type it again','password','']],'',x=>x.a.length<10?'Use at least 10 characters.':x.a!==x.b?'The two passwords are not the same.':'',{ok:'Change password'});if(!v)return;try{await EQ.password(v.a);toast('Password changed')}catch(x){toast('Not changed: '+x.message)}};
+/* User management: which email signs in as this employee */
+let L=null,busyM=false,T={id:'',v:''};const loadM=()=>{if(busyM)return;busyM=true;EQ.call('eq_access_list').then(x=>{L=x;if(view=='um')eRender()}).catch(()=>{}).finally(()=>{busyM=false})};
+window.eqMail=e=>{if(!L){loadM();return '<section class=um-c style="grid-column:1/-1"><h3>Sign-in</h3><p class=mu>Loading…</p></section>'}
+ const a=L.find(x=>x.emp===e.id);if(T.id!==e.id)T={id:e.id,v:a?a.email:''};
+ return `<section class=um-c style="grid-column:1/-1"><h3>Sign-in</h3><p class=mu>${!a?'This person cannot sign in yet. Enter their work email.':a.login?'This person can sign in with the email below.':'The email is saved, but its login does not exist yet. In Supabase, open Authentication, then Users, then Add user. Use the same email, set a password and tick Auto Confirm User.'}</p><div class=em-bt style="justify-content:flex-start;align-items:center"><input id=um-em type=email autocomplete=off aria-label="Work email of ${esc(e.name)}" placeholder="name@company.com" value="${esc(T.v)}" style="flex:1 1 220px;max-width:360px"><button class="b p" data-eqm=save>Save email</button>${a?'<button class=b data-eqm=off>Remove access</button>':''}</div></section>`};
+eh.addEventListener('input',e=>{if(e.target.id=='um-em')T.v=e.target.value});
+eh.addEventListener('click',async e=>{const b=e.target.closest('[data-eqm]');if(!b)return;const id=T.id,off=b.dataset.eqm=='off',v=off?'':T.v.trim();if(!off&&!v)return toast('Enter an email address. It is required.');
+ if(off&&!await askDo('Remove access','Remove this sign-in?','<p>'+esc(nm(id))+' will be signed out and cannot open the app until you add an email again. Their records stay.</p>'))return;
+ b.disabled=true;try{L=await EQ.write('eq_access_set',{p_emp:id,p_email:v});T={id:'',v:''};umLogOut((off?'Removed the sign-in of ':'Set the sign-in email of ')+nm(id));toast(off?'Access removed':'Email saved')}catch(x){toast('Not saved: '+x.message)}eRender()});
+const umLogOut=a=>{const x={at:Date.now(),k:'emp',t:'User management',a,note:'',who:'Owner'};AUD=[x].concat(AUD).slice(0,400);db.doc('meta/audit').set({list:AUD}).catch(()=>{})};
+/* Attachments on portal tickets */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-eqfile]');if(!b||b.disabled)return;b.disabled=true;try{await EQ.file(b.dataset.eqfile,b.dataset.name)}catch(x){toast('Not downloaded: '+x.message)}b.disabled=false});
+/* Data & Backup */
+window.eqBackup=()=>{const p=BK.p,n=[['FERs',D.size],['Claims',Object.keys(CL).length],['Customers',CUS.size],['Employees',Object.keys(EMP).length],['Activity entries',AUD.length],['Service documents',SDOC.size]];
+ return `<div class=em-h><div><h2>Data &amp; backup</h2><p>Everything is saved in the shared Equicom database as you work. A backup file is an extra copy that you keep yourself.</p></div></div>
+ <div class=in-k style="grid-template-columns:repeat(6,minmax(0,1fr))">${n.map(([t,v])=>`<div><b>${v}</b><small>${t} loaded</small></div>`).join('')}</div>
+ <div class="em-p em-is" style="padding:6px 20px 22px"><h4>Download a backup</h4><p class=mu style="margin:0 0 8px">One .json file with all FERs, claims, customers, equipment, documents, employees and settings. Portal tickets, call requests and sign-ins are not in it.</p><button class="b p" data-bk=dl>Download backup</button>
+ ${isOwner?`<h4>Copy a backup into the database</h4><p class=mu>Use this once to bring in records from the old version of this app, or to recover from a backup. Records with the same number are replaced. Nothing else is deleted.</p><input type=file id=bk-f accept=".json,application/json" aria-label="Backup file">${BK.err?`<p class=em-er>${esc(BK.err)}</p>`:''}${p?`<div class=em-wn style="margin-top:10px"><b>Backup from ${esc(new Date(p.o.at).toLocaleString('en-PH'))}</b><p>${p.o.D.length} FERs · ${p.o.CL.length} claims · ${(p.o.CUS||[]).length} customers · ${(p.o.EMP||[]).length} employees · ${(p.o.SD||[]).length} service documents</p><p>The employees list, settings, teams and equipment list are replaced by the ones in the file. Everyone will see the change.</p><label>Type <b>RESTORE</b> to confirm <input id=bk-ak value="${esc(BK.ack)}" autocomplete=off></label><button class="b p em-dgb" id=bk-go data-bk=restore${BK.ack.trim()=='RESTORE'?'':' disabled'}>Copy into the database</button></div>`:''}`:''}</div>`};
+window.eqBkDl=async()=>{toast('Preparing the backup…');try{const s=snap(),g=async(c)=>(await EQ.pull(c)).map(x=>x.d),n=async(k,d)=>{const x=await EQ.call('eq_get',{p_path:'meta/'+k});return x&&x.p?x.d.next:d},[f,c,u,sd,l]=await Promise.all(['fers','claims','customers','sdocs','loans'].map(g));
+ s.D=f.map(x=>[String(x.no),x]);s.CL=c;s.CUS=u.map(x=>[x.id,x]);s.SD=sd;s.LN=l;s.NC=await n('counter',57875);s.CN=await n('cc',1001);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='equicom_backup_'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}catch(x){toast('Backup not downloaded: '+x.message)}};
+window.eqBkUp=async()=>{const p=BK.p;if(!p||BK.ack.trim()!='RESTORE'||!isOwner||eqBkUp.on)return;eqBkUp.on=true;const o=p.o,A=(k,L,f)=>(L||[]).map(x=>({p:k+'/'+f(x),d:x})),
+ docs=[...A('fers',(o.D||[]).map(x=>x[1]),x=>x.no),...A('claims',o.CL,x=>'C'+x.no),...A('customers',(o.CUS||[]).map(([id,x])=>({...x,id})),x=>x.id),...A('sdocs',o.SD,x=>x.id),...A('loans',o.LN,x=>x.id),
+  ...[['roster',(o.EMP||[]).length&&{list:o.EMP}],['access',o.ACC&&{map:o.ACC}],['settings',o.SET],['teams',(o.KT||[]).length&&{list:o.KT}],['items',(o.LI||[]).length&&{list:o.LI}],['sdmail',o.SDM],['counter',o.NC&&{next:+o.NC}],['cc',o.CN&&{next:+o.CN}]].filter(x=>x[1]).map(([k,d])=>({p:'meta/'+k,d}))];
+ let n=0;try{for(let i=0;i<docs.length;){const part=[];let z=0;while(i<docs.length&&part.length<50&&(z<8e5||!part.length)){z+=JSON.stringify(docs[i]).length;part.push(docs[i++])}n+=await EQ.write('eq_import',{p_docs:part});$('#bk-go').textContent='Copying… '+n+' of '+docs.length}
+  BK.p=null;BK.ack='';await EQ.loadAll();logAct('Copied '+n+' records from a backup file');toast(n+' records copied into the database')}
+ catch(x){toast('Stopped after '+n+' of '+docs.length+' records. Error: '+x.message+' You can safely start again.')}finally{eqBkUp.on=false}eRender()};
+}
 </script>
 </body></html>
