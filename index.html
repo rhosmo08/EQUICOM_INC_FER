@@ -320,6 +320,67 @@ main>.pane{border-width:0;border-radius:0;min-width:0}#side{position:sticky;top:
 .eq-shut{overflow:hidden}
 #eq-off{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;width:max-content;max-width:calc(100vw - 32px);background:var(--bd);color:var(--cd);padding:10px 16px;border-radius:var(--r2);font-weight:600}
 @media print{#eq-in,#eq-off{display:none!important}}
+/* ---------- live calls: one dark call screen for both pages ---------- */
+.vc,.vc-in{--v-bg:#10151f;--v-red:#d92d3a;--v-grn:#1c8a4b;--v-btn:rgba(255,255,255,.18);color:#fff;font-family:inherit;box-sizing:border-box}
+.vc *,.vc-in *{box-sizing:border-box}
+.vc{position:fixed;inset:0;z-index:350;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,#22304c 0,#141b29 55%,var(--v-bg) 100%);outline:0;user-select:none;-webkit-user-select:none}
+.vc [hidden]{display:none!important}
+.vc-r{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.vc.seen .vc-r{opacity:1}.vc.fit .vc-r{object-fit:contain;background:#000}
+.vc-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(8,11,18,.62),transparent 22%,transparent 66%,rgba(8,11,18,.72))}
+.vc-s{position:absolute;z-index:2;right:16px;bottom:calc(136px + env(safe-area-inset-bottom,0px));width:clamp(104px,18vw,232px);aspect-ratio:3/4;object-fit:cover;border-radius:16px;background:#1d2535;border:1px solid rgba(255,255,255,.25);cursor:grab;touch-action:none}
+@media (min-width:761px){.vc-s{aspect-ratio:16/10}}
+.vc-s.mir{transform:scaleX(-1)}.vc-s.mv{cursor:grabbing}
+.vc-s.lf{right:auto;left:16px}.vc-s.tp{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
+.vc.wait .vc-s{inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;z-index:0;filter:brightness(.5);cursor:default}
+.vc-top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px}
+.vc-top b{display:block;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.vc-t{font-size:14px;font-variant-numeric:tabular-nums}
+.vc.wait .vc-top b{visibility:hidden}
+.vc-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--v-btn);color:#fff;cursor:pointer}
+.vc-i svg{width:20px;height:20px}
+.vc-mid{position:absolute;z-index:1;left:0;right:0;top:46%;transform:translateY(-50%);display:grid;justify-items:center;gap:6px;padding:0 24px;text-align:center;pointer-events:none}
+.vc.seen .vc-mid{display:none}
+.vc-mid h2{margin:18px 0 0;font-size:26px;line-height:1.25;font-weight:600;color:#fff;overflow-wrap:anywhere}
+.vc-mid p{margin:0;max-width:44ch;font-size:16px;line-height:1.5;color:#e4e8f0}.vc-mid .vc-sub{font-size:14px}
+.vc-av{position:relative;width:116px;height:116px;border-radius:50%}
+.vc-av span{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#2b4a80;font-size:38px;font-weight:600}
+.vc-av svg{width:48px;height:48px}
+.vc-av i{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.22);opacity:0}
+.vc.wait:not(.over) .vc-av i,.vc-in .vc-av i{animation:vcp 2.4s ease-out infinite}.vc-av i+i{animation-delay:1.2s!important}
+@keyframes vcp{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.vc-n{position:absolute;z-index:3;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 32px));margin:0;padding:10px 16px;border-radius:12px;background:rgba(8,11,18,.88);color:#fff;font-size:14px;line-height:1.45;text-align:center}
+.vc-bar{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:clamp(12px,4vw,24px);padding:12px 12px calc(22px + env(safe-area-inset-bottom,0px))}
+.vc-c{display:grid;justify-items:center;align-content:start;gap:8px;width:72px;font-size:12.5px;line-height:1.25;text-align:center;color:#fff}
+.vc-b{display:grid;place-items:center;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:var(--v-btn);color:#fff;cursor:pointer;transition:background .15s,transform .1s}
+.vc-b svg{width:25px;height:25px}.vc-b:hover,.vc-i:hover{background:rgba(255,255,255,.28)}.vc-b:active{transform:scale(.94)}
+.vc-b.off{background:#fff;color:#10151f}
+.vc-b.end{background:var(--v-red)}.vc-b.end:hover{background:#c02632}.vc-b.end svg{transform:rotate(135deg)}
+.vc-b.yes{background:var(--v-grn)}.vc-b.yes:hover{background:#17763f}
+.vc-w,.vc-play{min-height:48px;padding:0 26px;border:1px solid rgba(255,255,255,.5);border-radius:24px;background:rgba(16,21,31,.6);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.vc-w.pri,.vc-play{background:#fff;color:#10151f;border-color:#fff}
+.vc-play{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%)}
+.vc :focus-visible,.vc-in :focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+/* small window, so the page can be used during a call */
+.vc.mini{inset:auto 16px calc(16px + env(safe-area-inset-bottom,0px)) auto;width:min(300px,calc(100vw - 32px));height:212px;border-radius:18px;box-shadow:0 16px 40px rgba(8,11,18,.45)}
+.vc.mini .vc-s,.vc.mini .vc-mid p,.vc.mini .vc-c span,.vc.mini [data-vc=flip],.vc.mini [data-vc=scr],.vc.mini .vc-n{display:none}
+.vc.mini .vc-c:has([data-vc=flip]),.vc.mini .vc-c:has([data-vc=scr]){display:none}
+.vc.mini .vc-top{padding:8px 8px 8px 14px}.vc.mini .vc-top b{font-size:14px;visibility:visible}.vc.mini .vc-mid h2{display:none}
+.vc.mini .vc-av{width:60px;height:60px}.vc.mini .vc-av span{font-size:20px}.vc.mini .vc-av svg{width:26px;height:26px}
+.vc.mini .vc-bar{gap:10px;padding:8px}.vc.mini .vc-c{width:44px}.vc.mini .vc-b{width:44px;height:44px}.vc.mini .vc-b svg{width:20px;height:20px}
+@media (max-width:760px){.vc.mini{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media (max-height:480px){.vc-mid{top:40%}.vc-av{width:64px;height:64px}.vc-av span{font-size:24px}.vc-mid h2{margin-top:6px;font-size:20px}.vc-bar{padding-bottom:10px}.vc-b{width:48px;height:48px}.vc-c{gap:4px}.vc-s{bottom:96px;width:120px}.vc-s.tp{bottom:auto}.vc-n{bottom:96px}}
+/* incoming call */
+.vc-in{position:fixed;z-index:340;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:348px;padding:20px;border-radius:22px;background:linear-gradient(#22304c,#151c2a);box-shadow:0 20px 50px rgba(8,11,18,.5)}
+.vc-who{display:flex;align-items:center;gap:16px}.vc-in .vc-av{flex:none;width:60px;height:60px}.vc-in .vc-av span{font-size:21px}
+.vc-in h2{margin:0;font-size:18px;line-height:1.3;color:#fff;overflow-wrap:anywhere}.vc-in p{margin:2px 0 0;font-size:14px;line-height:1.45;color:#e4e8f0;overflow-wrap:anywhere}
+.vc-act{display:flex;justify-content:space-evenly;margin-top:20px}
+@media (min-width:761px){.vc-in .vc-av i{animation-name:vcps}}
+@keyframes vcps{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.24);opacity:0}}
+@media (max-width:760px){.vc-in{inset:0;width:auto;border-radius:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(72px + env(safe-area-inset-top,0px)) 24px calc(44px + env(safe-area-inset-bottom,0px));background:radial-gradient(120% 90% at 50% 0,#2b4069 0,#151d2d 60%,#10151f 100%)}
+ .vc-who{flex-direction:column;text-align:center;gap:26px}.vc-in .vc-av{width:124px;height:124px}.vc-in .vc-av span{font-size:40px}.vc-in h2{font-size:28px}.vc-in p{font-size:16px}.vc-in .vc-b{width:70px;height:70px}}
+@media (max-width:950px) and (max-height:480px){.vc-in{padding:20px 24px;overflow:auto}.vc-in .vc-av{width:60px;height:60px}.vc-in .vc-av span{font-size:21px}.vc-who{gap:10px}}
+@media (prefers-reduced-motion:reduce){.vc-av i{animation:none!important}.vc-b{transition:none}}
+@media print{.vc,.vc-in{display:none!important}}
 </style></head><body>
 <a id=skip href="#lv">Skip to content</a>
 <div class=shell><nav id=nav aria-label="Main menu"><button type=button id=navx aria-label="Close menu">×</button><div class=pf><div class=av id=av>?</div><div><b id=nm>—</b><br><small id=rl></small></div></div><div class=ic><button id=ns title=Search></button><button id=nb title=Notifications></button><button id=nl title="Unlink me"></button></div><div class=nav-me id=nme><label for=who>View the app as</label></div><h6>Main</h6><button class="ni on" data-v=d></button><button class=ni data-v=f></button><button class=ni data-v=k></button><button class=ni data-v=c></button><button class=ni data-v=u></button><button class=ni data-v=q>Equipment</button><button class=ni data-v=i>Insights</button><button class=ni data-v=sv id=nsv hidden>Service Desk</button><h6 data-sd>Service documents</h6><button class=ni data-v=tr>Technical Reports</button><button class=ni data-v=wc>Warranty Claims</button><button class=ni data-v=rq>Request for Quotation</button><h6>Administration</h6><button class=ni id=ne></button><button class=ni data-v=um id=num hidden>User management</button><button class=ni id=nset hidden></button><button class=ni id=nex></button><button class=ni data-v=b id=nbk hidden>Data &amp; Backup</button><button class=ni id=nact></button><button class=ni id=not hidden></button></nav><div id=scrim></div><div class=wrap><header><button class=b id=hb aria-label="Menu" aria-controls=nav aria-expanded=false></button><b id=co>Equicom Inc.</b><span class=mu id=dt></span><span class=mu id=sub></span><span class=hsp></span><button class=b id=tab>Claims</button><button type=button id=me></button><input id=who list=emps placeholder="Act as employee…" aria-label="Act as employee" autocomplete=off hidden><datalist id=emps></datalist><button class=b id=adm hidden>Employees</button><button class=b id=bell aria-label="Notifications"></button><span id=msg class=mu role=status></span><button class=b id=th aria-label="Switch between light and dark" title="Light or dark"></button><button class=b id=fs title="Full screen" aria-label="Full screen"></button></header>
@@ -384,9 +445,11 @@ const db={doc,collection,next:n=>write('eq_next',{p_name:n})};
 /* ---------- Service Desk ---------- */
 let D={rev:null,tickets:[],calls:[],avail:{count:0,names:[]}},dq=null;
 const deskLoad=()=>dq||(dq=call('eq_desk',D.rev==null?{}:{p_rev:D.rev}).then(x=>{D=x.same?{...D,avail:x.avail}:x}).finally(()=>{dq=null}));
+/* With sign-in off everyone is the Owner, so each open page counts as its own agent. */
+const TAB='~'+Math.random().toString(36).slice(2,10),tag=()=>free?TAB:'';
 async function desk(p,m,b,last){await isReady;const id=decodeURIComponent(p.split('/')[2]||'').replace(/\?.*/,'');
  if(p==='/tickets?scope=all'){await deskLoad();return D.tickets}if(p==='/calls'){await deskLoad();return D.calls}
- if(p==='/availability'){if(m==='PUT')return call('eq_available_set',{p_id:b.id,p_name:b.name,p_on:!!b.on},{last});return D.avail}
+ if(p==='/availability'){if(m==='PUT')return call('eq_available_set',{p_id:b.id+tag(),p_name:b.name,p_on:!!b.on},{last});return D.avail}
  if(p.startsWith('/tickets/'))return write('eq_ticket_set',{p_no:id,p_status:b.status,p_note:b.note,p_as:b.by});
  return write('eq_call_set',{p_id:id,p_status:b.status,p_as:b.by})}
 async function file(path,name){const get=()=>http('/storage/v1/object/authenticated/equicom-files/'+path.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:key,...bearer()}});
@@ -418,11 +481,138 @@ addEventListener('storage',e=>{if(e.key===SK){load();if(!S&&me)location.reload()
 addEventListener('pagehide',()=>{closing=true});addEventListener('pageshow',()=>{closing=false});
 addEventListener('beforeunload',e=>{if(!me)return;const d=window.eqDirty&&window.eqDirty();if(d)window.eqFlush();if(d||pending){e.preventDefault();e.returnValue=''}});
 let st=null;const begin=()=>st||(st=start());
-return{ready:isReady,desk,file,signOut,call,write,pull,loadAll,get me(){return me},get open(){return free},
+return{ready:isReady,desk,file,signOut,call,write,pull,loadAll,get me(){return me},get open(){return free},get tag(){return tag()},
  password:p=>auth('user',{password:p},'PUT',S.access_token),
  api:{use:async k=>{await begin();return k==='db'?db:{id:async()=>me.uid,isOwner:async()=>me.owner}}}}
 })();
 if(window.EQ)window.claude=EQ.api;
+</script>
+<script>
+/* ===== LIVE CALLS: call screen, ringing and the direct connection between two browsers (WebRTC) =====
+   The database only helps the two browsers find each other. Picture and sound go directly between them and are not recorded. */
+const VC=(()=>{
+const P={video:"<path d='M15 10l5.5-3v10L15 14M4 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'/>",mic:"<path d='M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3'/>",
+phone:"<path d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1.900.300 1.800.600 2.700a2 2 0 0 1-.5 2.100L8 9.800a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.300 1.800.500 2.700.600a2 2 0 0 1 1.900 2.200z'/>",
+flip:"<path d='M4 10a8 8 0 0 1 14-3l2 2M20 4v5h-5M20 14a8 8 0 0 1-14 3l-2-2M4 20v-5h5'/>",screen:"<path d='M3 4h18v12H3zM8 20h8M12 16v4M12 13V8M9.500 10L12 7.500 14.500 10'/>",min:"<path d='M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6'/>",max:"<path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/>",slash:"<path d='M3 3l18 18'/>"},
+ic=(n,off)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}${off?P.slash:""}</svg>`,
+h=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),sleep=ms=>new Promise(r=>setTimeout(r,ms)),
+ini=s=>String(s||"").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase(),
+clock=s=>(s>=3600?Math.floor(s/3600)+":":"")+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0"),
+phone=()=>matchMedia("(pointer:coarse)").matches;
+let K=null,box=null,O={behind:()=>{}};
+
+/* ---------- sounds, made here so there are no files to load ---------- */
+let ac=null,ringT=0;
+const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}},
+tone=(f,at,len,v)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.setValueAtTime(v,t+len-.05);g.gain.linearRampToValueAtTime(0,t+len);o.start(t);o.stop(t+len)},
+hush=()=>{clearInterval(ringT);ringT=0;if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}},
+sound=k=>{hush();if(!ac)return;const go=()=>{try{if(k==="in"){[659,784,988,784].forEach((f,i)=>tone(f,i*.18,.17,.16));[659,784,988,1319].forEach((f,i)=>tone(f,.9+i*.18,.17,.16));if(navigator.vibrate)navigator.vibrate([400,200,400])}else{tone(440,0,1.2,.05);tone(480,0,1.2,.05)}}catch(e){}};go();ringT=setInterval(go,k==="in"?2400:3200)},
+blip=up=>{hush();if(ac)try{tone(up?620:520,0,.12,.09);tone(up?830:390,.13,.16,.09)}catch(e){}};
+
+/* The first connection makes a browser check the video hardware, which can freeze the page for a few seconds. Asking this question does the same check in the background. */
+let wp=null;const warm=()=>wp||(wp=Promise.race([sleep(8000),(async()=>{try{await navigator.mediaCapabilities.encodingInfo({type:"webrtc",video:{contentType:"video/H264",width:640,height:480,bitrate:1e6,framerate:30}})}catch(e){}})()]));
+
+/* A steady timer that keeps working while the tab is in the background, so a call still rings. */
+const every=(ms,f)=>{try{const u=URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${ms})`],{type:"text/javascript"})),w=new Worker(u);w.onmessage=f;w.onerror=()=>{w.terminate();setInterval(f,ms)}}catch(e){setInterval(f,ms)}};
+
+/* ---------- camera and microphone ---------- */
+const AUD={echoCancellation:true,noiseSuppression:true,autoGainControl:true},cam=face=>({facingMode:face,width:{ideal:1280},height:{ideal:720}}),gum=c=>navigator.mediaDevices.getUserMedia(c);
+async function media(k,video){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(Error("This page can’t use the microphone here. Open it with its https:// address."),{say:1});
+ const put=s=>{if(K!==k||k.over){s.getTracks().forEach(t=>t.stop());return}s.getTracks().forEach(t=>{k[t.kind==="audio"?"a":"v"]=t})};
+ if(video)try{put(await gum({audio:AUD,video:cam("user")}));return}catch(e){}
+ try{put(await gum({audio:AUD}));if(video)note(k,"Your camera isn’t available. The call continues with sound only.")}
+ catch(e){throw Object.assign(Error(e.name==="NotFoundError"?"No microphone was found. Connect one, then try again.":e.name==="NotReadableError"?"Another app is using your microphone. Close it, then try again.":"Your microphone is blocked. Allow it in the browser’s address bar, then try again."),{say:1})}}
+
+/* ---------- screen ---------- */
+const btn=(a,i,l,c)=>`<div class="vc-c"><button type="button" class="vc-b${c?" "+c:""}" data-vc="${a}" aria-label="${l}">${i}</button><span aria-hidden="true">${l}</span></div>`;
+function draw(k){shutBox();box=document.createElement("div");box.id="vc";box.className="vc full wait";box.tabIndex=-1;box.setAttribute("role","dialog");box.setAttribute("aria-label",(k.video?"Video":"Voice")+" call with "+k.name);
+ box.innerHTML=`<video class="vc-r" playsinline autoplay></video><div class="vc-shade" aria-hidden="true"></div><video class="vc-s" playsinline autoplay muted hidden aria-label="Your camera"></video>
+<div class="vc-top"><div><b>${h(k.name)}</b><span class="vc-t"></span></div><button type="button" class="vc-i" data-vc="min" aria-label="Make the call smaller">${ic("min")}</button></div>
+<div class="vc-mid"><div class="vc-av" aria-hidden="true"><i></i><i></i><span>${k.icon||h(ini(k.name))||ic("phone")}</span></div><h2>${h(k.name)}</h2><p class="vc-st" role="status"></p>${k.sub?`<p class="vc-sub">${h(k.sub)}</p>`:""}</div>
+<p class="vc-n" role="status" hidden></p><div class="vc-bar">${btn("mic","","Mute")}${btn("cam","","Camera off")}${phone()?btn("flip",ic("flip"),"Flip camera"):navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia?btn("scr",ic("screen"),"Share screen"):""}${btn("end",ic("phone"),"End call","end")}</div>`;
+ box.addEventListener("click",press);document.body.appendChild(box);drag(box.querySelector(".vc-s"));k.rs=new MediaStream();q(".vc-r").srcObject=k.rs;O.behind(true);box.focus({preventScroll:true});paint(k)}
+const q=s=>box&&box.querySelector(s),shutBox=()=>{if(box){box.remove();box=null;O.behind(false)}},
+say=(k,t)=>{if(K===k&&q(".vc-st")&&q(".vc-st").textContent!==t)q(".vc-st").textContent=t},
+note=(k,t)=>{const n=q(".vc-n");if(K!==k||!n)return;n.textContent=t;n.hidden=!t;clearTimeout(k.nt);if(t)k.nt=setTimeout(()=>{n.hidden=true},6000)};
+function paint(k){if(K!==k||!box)return;const own=k.scr||(k.v&&k.v.readyState==="live"?k.v:null),s=q(".vc-s"),there=k.live&&k.peer.vid;
+ box.classList.toggle("wait",!k.live);box.classList.toggle("seen",!!there);box.classList.toggle("fit",!!k.peer.scr);
+ if((s.srcObject&&s.srcObject.getVideoTracks()[0])!==(own||undefined)){s.srcObject=own?new MediaStream([own]):null;if(own)s.play().catch(()=>{})}
+ s.hidden=!own;s.classList.toggle("mir",!!own&&!k.scr&&k.face==="user");
+ const set=(a,on,icon,l)=>{const b=q(`[data-vc=${a}]`);if(!b)return;b.innerHTML=icon;b.classList.toggle("off",on);b.setAttribute("aria-label",l);b.nextElementSibling.textContent=l};
+ set("mic",!k.mic,ic("mic",!k.mic),k.mic?"Mute":"Unmute");set("cam",!k.v,ic("video",!k.v),k.v?"Camera off":"Camera on");set("scr",!!k.scr,ic("screen"),k.scr?"Stop sharing":"Share screen");
+ const f=q("[data-vc=flip]");if(f)f.parentNode.hidden=!k.v;
+ q(".vc-t").textContent=k.live?(k.lost?"Reconnecting…":clock(Math.floor((Date.now()-k.t0)/1000))+(k.peer.mic===false?" · Muted":"")):"";
+ if(k.live)say(k,k.lost?"Reconnecting…":k.peer.vid?"":k.peer.mic===false?"Camera off · Muted":"Camera off")}
+function drag(el){let st=null;el.addEventListener("pointerdown",e=>{if(box.classList.contains("wait")||box.classList.contains("mini"))return;const r=el.getBoundingClientRect();st={x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};el.setPointerCapture(e.pointerId);el.classList.add("mv")});
+ el.addEventListener("pointermove",e=>{if(!st)return;const W=innerWidth,H=innerHeight;el.style.cssText=`left:${Math.max(8,Math.min(W-st.w-8,e.clientX-st.x))}px;top:${Math.max(8,Math.min(H-st.h-8,e.clientY-st.y))}px;right:auto;bottom:auto`});
+ const up=()=>{if(!st)return;const r=el.getBoundingClientRect(),L=r.left+r.width/2<innerWidth/2,T=r.top+r.height/2<innerHeight/2;st=null;el.classList.remove("mv");el.style.cssText="";el.classList.toggle("lf",L);el.classList.toggle("tp",T)};
+ el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)}
+const size=mini=>{if(!box)return;box.classList.toggle("mini",mini);box.classList.toggle("full",!mini);const b=q("[data-vc=min]");b.innerHTML=ic(mini?"max":"min");b.setAttribute("aria-label",mini?"Make the call bigger":"Make the call smaller");O.behind(!mini);if(!mini)box.focus({preventScroll:true})};
+
+async function press(e){const b=e.target.closest("[data-vc]"),k=K,a=b&&b.dataset.vc;if(!b)return;
+ if(a==="close")return close();if(a==="again"){const f=k&&k.again;close();return f&&f()}if(a==="play"){b.remove();return q(".vc-r").play().catch(()=>{})}
+ if(!k||k.over)return;if(a==="min")return size(box.classList.contains("full"));
+ if(a==="end")return finish(k,k.live||k.side==="a"?"done":"cancelled",1);
+ if(a==="mic"){k.mic=!k.mic;if(k.a)k.a.enabled=k.mic;tell(k);return paint(k)}
+ if(k.busy)return;k.busy=1;try{
+  if(a==="cam"){if(k.v){const t=k.v;k.v=null;if(!k.scr)await swap(k,null);t.stop()}else{const t=(await gum({video:cam(k.face)})).getVideoTracks()[0];if(k.over)return t.stop();k.v=t;if(!k.scr)await swap(k,t)}}
+  if(a==="flip"&&k.v){const f=k.face==="user"?"environment":"user";k.v.stop();let t;try{t=(await gum({video:cam(f)})).getVideoTracks()[0];k.face=f}catch(x){t=(await gum({video:cam(k.face)})).getVideoTracks()[0]}if(k.over)return t.stop();k.v=t;if(!k.scr)await swap(k,t)}
+  if(a==="scr"){if(k.scr)await unshare(k);else{const t=(await navigator.mediaDevices.getDisplayMedia({video:true})).getVideoTracks()[0];if(k.over)return t.stop();k.scr=t;t.onended=()=>unshare(k);await swap(k,t)}}
+ }catch(x){if(a==="cam"||a==="flip")note(k,"Your camera isn’t available. Check that it is allowed and not used by another app.");else if(x.name!=="NotAllowedError")note(k,"Your screen can’t be shared on this device.")}finally{k.busy=0;tell(k);paint(k)}}
+const swap=async(k,t)=>{if(k.vs)await k.vs.replaceTrack(t)},unshare=async k=>{const t=k.scr;if(!t)return;k.scr=null;t.onended=null;t.stop();if(!k.over){await swap(k,k.v||null).catch(()=>{});tell(k);paint(k)}},
+tell=k=>{if(k.dc&&k.dc.readyState==="open")try{k.dc.send(JSON.stringify({vid:!!(k.v||k.scr),scr:!!k.scr,mic:k.mic}))}catch(e){}};
+
+/* ---------- connection ---------- */
+function link(k,ice){const pc=k.pc=new RTCPeerConnection({iceServers:ice||[]});k.dc=pc.createDataChannel("state",{negotiated:true,id:1});k.dc.onopen=()=>tell(k);
+ k.dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.bye)return finish(k,"done");k.peer={vid:!!m.vid,scr:!!m.scr,mic:m.mic!==false};paint(k)};
+ pc.ontrack=e=>{k.rs.addTrack(e.track);const v=q(".vc-r");if(v&&K===k)v.play().catch(()=>{if(!q("[data-vc=play]")&&box)box.insertAdjacentHTML("beforeend",'<button type="button" class="vc-play" data-vc="play">Tap to hear the call</button>')})};
+ pc.onconnectionstatechange=()=>{if(k.over)return;const s=pc.connectionState;if(s==="connected"){k.lost=0;if(!k.live){k.live=1;k.t0=Date.now();blip(true);awake(k)}tell(k)}else if((s==="disconnected"||s==="failed")&&!k.lost)k.lost=Date.now();paint(k)};return pc}
+/* Waits until this browser knows how it can be reached, but never long. */
+const gather=pc=>new Promise(r=>{const end=()=>{clearTimeout(t);pc.removeEventListener("icecandidate",c);r(pc.localDescription.sdp)};let t=setTimeout(end,3000);const c=e=>{if(!e.candidate)return end();if(/ typ (srflx|relay) /.test(e.candidate.candidate)){clearTimeout(t);t=setTimeout(end,700)}};if(pc.iceGatheringState==="complete")return end();pc.addEventListener("icecandidate",c)});
+const offer=async(k,again)=>{const d=await k.pc.createOffer(again?{iceRestart:true}:undefined);await k.pc.setLocalDescription(d);return gather(k.pc)};
+async function answer(k,sdp,n){k.have=n;await k.pc.setRemoteDescription({type:"offer",sdp});for(const t of k.pc.getTransceivers()){const kind=t.receiver.track.kind;t.direction="sendrecv";if(kind==="video")k.vs=t.sender;await t.sender.replaceTrack(kind==="audio"?k.a||null:k.scr||k.v||null)}
+ await k.pc.setLocalDescription(await k.pc.createAnswer());k.send={sdp:await gather(k.pc),n}}
+async function awake(k){try{k.wl=await navigator.wakeLock.request("screen")}catch(e){}}
+
+async function talk(k){while(K===k&&!k.over){const x=k.send,was=Date.now();try{const r=await k.T.poll({have:k.have,...(x||{})});if(k.send===x)k.send=null;k.miss=0;if(K!==k||k.over)return;
+   if(r.state==="end")return finish(k,r.reason);
+   if(r.state==="on"&&!k.join){k.join=Date.now();hush();say(k,"Connecting…")}
+   if(r.sdp&&r.n>k.have){if(k.side==="a"){await answer(k,r.sdp,r.n);continue}if(r.n===k.n&&k.pc.signalingState==="have-local-offer"){k.have=r.n;await k.pc.setRemoteDescription({type:"answer",sdp:r.sdp})}}
+  }catch(e){if(k.over)return;k.miss=(k.miss||0)+1;if(!k.live&&k.miss>10)return finish(k,"lost",1)}
+  await sleep(Math.max(150,(k.live&&!k.lost?3000:k.join&&!k.live?400:850)-(Date.now()-was)))}}
+async function watch(k){while(K===k&&!k.over){await sleep(500);if(K!==k||k.over)return;const now=Date.now();
+  if(!k.join&&k.rang&&now-k.rang>45000)return finish(k,"missed",1);
+  if(k.join&&!k.live&&now-k.join>30000)return finish(k,"failed",1);
+  if(k.lost){if(now-k.lost>35000)return finish(k,"lost",1);
+   if(k.side==="c"&&k.join&&now-k.lost>(k.pc.connectionState==="failed"?0:2500)&&now-(k.re||0)>9000){k.re=now;try{if(k.pc.signalingState==="have-local-offer")await k.pc.setLocalDescription({type:"rollback"});k.n++;const s=await offer(k,1);k.send={sdp:s,n:k.n}}catch(e){}}}
+  paint(k)}}
+
+/* ---------- start, accept, finish ---------- */
+const fresh=o=>({mic:true,face:"user",peer:{vid:false,mic:true},have:0,n:1,...o});
+async function start(o){if(K&&!K.over)return;unlock();const k=K=fresh({side:"c",...o});draw(k);say(k,k.video?"Starting your camera…":"Starting your microphone…");
+ try{const[ice]=await Promise.all([k.T.ice(),media(k,k.video)]);if(K!==k||k.over)return;paint(k);say(k,"Calling…");const r=await k.T.ring();if(r.none)return finish(k,"none");if(K!==k||k.over){k.T.hang("",false).catch(()=>{});return}
+  k.rang=Date.now();k.join=0;say(k,"Ringing…");sound("out");talk(k);watch(k);await warm();if(k.over)return; /* ring first, then prepare the connection */
+  const pc=link(k,ice);pc.addTransceiver(k.a,{direction:"sendrecv"});k.vs=pc.addTransceiver(k.v||"video",{direction:"sendrecv"}).sender;
+  const s=await offer(k);if(!k.over)k.send={sdp:s,n:1}}catch(e){finish(k,"error",!!k.rang,e.say?e.message:"")}}
+async function accept(o){if(K&&!K.over)return;unlock();hush();const k=K=fresh({side:"a",...o});k.join=Date.now();draw(k);say(k,"Connecting…");
+ try{const[t]=await Promise.all([k.T.take(),media(k,k.video).catch(e=>{k.noMic=e.say?e.message:"Your microphone isn’t available."}),warm()]);k.took=1;if(K!==k||k.over){k.T.hang("",false).catch(()=>{});return}
+  if(k.noMic){k.mic=false;note(k,k.noMic+" The customer can’t hear you.")}paint(k);link(k,t.ice);if(t.sdp)await answer(k,t.sdp,t.n);talk(k);watch(k)}catch(e){finish(k,/TAKEN/.test(e.message)?"taken":"error",k.took,e.say?e.message:"")}}
+function finish(k,why,hang,msg){if(k.over)return;k.over=1;hush();const secs=k.live?Math.floor((Date.now()-k.t0)/1000):0;
+ if(hang&&k.T)k.T.hang(why==="missed"?"noanswer":why,false).catch(()=>{if(K===k&&box&&(why==="missed"||why==="failed")){const z=O.end(k,"lost",secs,"");q(".vc-mid h2").textContent=z[0];say(k,z[1])}});
+ try{if(k.dc&&k.dc.readyState==="open")k.dc.send('{"bye":1}')}catch(e){}
+ [k.a,k.v,k.scr].forEach(t=>{if(t){t.onended=null;t.stop()}});if(k.wl)k.wl.release().catch(()=>{});setTimeout(()=>{try{k.pc&&k.pc.close()}catch(e){}},250);
+ if(K!==k||!box)return;if(k.live||k.join)blip(false);const[t,d,again]=O.end(k,why,secs,msg);size(false);box.classList.remove("seen","fit");box.classList.add("wait","over");q(".vc-s").hidden=true;q(".vc-s").srcObject=null;q(".vc-r").srcObject=null;q(".vc-n").hidden=true;const pl=q("[data-vc=play]");if(pl)pl.remove();
+ q(".vc-mid h2").textContent=t;say(k,secs?"Lasted "+clock(secs)+(d?". "+d:""):d);q("[data-vc=min]").hidden=true;q(".vc-t").textContent="";
+ q(".vc-bar").innerHTML=(again?`<button type="button" class="vc-w" data-vc="again">Call again</button>`:"")+'<button type="button" class="vc-w pri" data-vc="close">Close</button>';q("[data-vc=close]").focus({preventScroll:true});
+ if(k.side==="a"&&/^(done|cancelled|taken)$/.test(why))setTimeout(()=>{if(K===k)close()},3500);if(O.ended)O.ended(k,why)}
+const close=()=>{shutBox();K=null;if(O.closed)O.closed()};
+addEventListener("pagehide",()=>{if(K&&!K.over&&(K.rang||K.took))K.T.hang("",true)});
+addEventListener("beforeunload",e=>{if(K&&!K.over&&K.live){e.preventDefault();e.returnValue=""}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&K&&K.live&&!K.over)awake(K)});
+/* A new call matters more than the last call's result. */
+const clear=()=>{if(K&&K.over)close()};
+return{start,accept,every,warm,clear,sound,hush,unlock,ic,ini,h,setup:o=>{O={...O,...o}},get busy(){return!!(K&&!K.over)},get full(){return!!(box&&box.classList.contains("full"))}}
+})();
 </script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2372,7 +2562,7 @@ function row(t){return `<tr><td><button class=em-lk data-svo="${esc(t.no)}">EQ-$
 function list(){const q=V.q.trim().toLowerCase(),L=T.filter(t=>(!V.f||t.status==V.f)&&(!q||[t.no,'EQ-'+t.no,t.name,t.desc,t.location,t.device,t.asset,t.mobile,t.email].join(' ').toLowerCase().includes(q)));
  return `<div class=em-p><div class=em-tb><input id=sv-q type=search placeholder="Search ticket no., client, issue, device" value="${esc(V.q)}" aria-label="Search tickets"><select id=sv-f aria-label="Filter by status"><option value="">All statuses</option>${Object.entries(ST).map(([k,v])=>`<option value=${k}${V.f==k?' selected':''}>${v[0]}</option>`).join('')}</select></div><div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr><th>Ticket</th><th>Client</th><th>Issue</th><th>Submitted</th><th>Status</th><th>Last update</th><th><span class=vh>Action</span></th></tr></thead><tbody>${L.map(row).join('')||`<tr><td colspan=7 class=mu>${T.length?'No tickets match.':'No portal tickets yet. They appear here as soon as a client submits one.'}</td></tr>`}</tbody></table></div></div>`}
 function calls(){const b=(c,s,l)=>`<button class="b em-sm" data-svc=${s} data-id="${esc(c.id)}">${l}</button>`;
- return `<p class=mu style="margin:0 0 10px">Requests from the portal’s Video Support page. Calling the client back happens outside this page; no video service is connected here.</p><div class=em-p><div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr><th>Name</th><th>Requested</th><th>Mobile</th><th>Email</th><th>Device</th><th>Status</th><th><span class=vh>Action</span></th></tr></thead><tbody>${C.map(c=>`<tr><td><b>${esc(c.name||'No name given')}</b></td><td data-l="Requested">${fd(c.at||Date.now())}</td><td data-l="Mobile">${c.mobile?'<span>+63 '+esc(c.mobile)+'</span>':'—'}</td><td data-l="Email">${esc(c.email||'—')}</td><td data-l="Device">${esc([c.device,c.asset].filter(Boolean).join(' · ')||'—')}</td><td data-l="Status">${bg(c.status,CS)}</td><td>${c.status=='closed'?'':`<div class=sv-ac>${c.status=='waiting'?b(c,'called','Mark called back'):''}${b(c,'closed','Close')}</div>`}</td></tr>`).join('')||'<tr><td colspan=7 class=mu>No call requests yet.</td></tr>'}</tbody></table></div></div>`}
+ return `<p class=mu style="margin:0 0 10px">${API_BASE?'Clients who asked for a call back, and live calls that nobody answered. Call them on their mobile number, then mark it here.':'Requests from the portal’s Video Support page. Calling the client back happens outside this page; no video service is connected here.'}</p><div class=em-p><div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr><th>Name</th><th>Requested</th><th>Mobile</th><th>Email</th><th>Device</th><th>Status</th><th><span class=vh>Action</span></th></tr></thead><tbody>${C.map(c=>`<tr><td><b>${esc(c.name||'No name given')}</b></td><td data-l="Requested">${fd(c.at||Date.now())}</td><td data-l="Mobile">${c.mobile?'<span>+63 '+esc(c.mobile)+'</span>':'—'}</td><td data-l="Email">${esc(c.email||'—')}</td><td data-l="Device">${esc([c.device,c.asset].filter(Boolean).join(' · ')||'—')}</td><td data-l="Status">${bg(c.status,CS)}</td><td>${c.status=='closed'?'':`<div class=sv-ac>${c.status=='waiting'?b(c,'called','Mark called back'):''}${b(c,'closed','Close')}</div>`}</td></tr>`).join('')||'<tr><td colspan=7 class=mu>No call requests yet.</td></tr>'}</tbody></table></div></div>`}
 function detail(t){const no=esc(t.no),nx=NEXT[t.status]||[],a=(x,c,l)=>`<button class="${c}" data-sva=${x} data-no="${no}">${l}</button>`,
  acts=nx.length?`<div class=em-bt>${t.status=='pending'?a('ongoing','b p','Start work'):a('completed','b p','Mark resolved')}${a('note','b','Add note')}${a('cancelled','b em-dg','Cancel ticket')}</div>`:'',
  d=(k,v)=>`<dt>${k}</dt><dd>${v?esc(v):'—'}</dd>`,f=t.file;
@@ -2387,7 +2577,7 @@ function svPage(){if(!svCan())return em('sv','Not available','The Service Desk i
  const n=s=>T.filter(x=>x.status==s).length,w=C.filter(c=>c.status=='waiting').length;
  return `<div class=em-h><div><h2>Service Desk</h2><p>Tickets and video-call requests from the Equicom Service Portal. Notes and status changes made here appear in the client’s portal.</p></div><div class=em-bt><button class="b sv-av" id=sv-av data-svav aria-pressed="${!!mineId}">Available</button></div></div><p class=sv-avl>${avl()}</p>${API_BASE?`<p class=sv-avl id=sv-net>${netS()}</p>`:''}${err?`<div class=um-note>${esc(err)}</div>`:''}
  <div class="em-st sv-st">${[['pending','Pending'],['ongoing','In progress'],['completed','Resolved']].map(([k,l])=>`<button data-svf=${k} aria-pressed="${V.tab=='t'&&V.f==k}"><b>${n(k)}</b><small>${l}</small></button>`).join('')}<button data-svt=c aria-pressed="${V.tab=='c'}"${w?' class=hot':''}><b>${w}</b><small>Calls waiting</small></button></div>
- <div class=sv-tabs><button class=b data-svt=t aria-pressed="${V.tab=='t'}">Tickets (${T.length})</button><button class=b data-svt=c aria-pressed="${V.tab=='c'}">Call requests (${C.length})${w?` <span class="sv-b wn">${w} waiting</span>`:''}</button></div>${V.tab=='c'?calls():list()}`}
+ <div class=sv-tabs><button class=b data-svt=t aria-pressed="${V.tab=='t'}">Tickets (${T.length})</button><button class=b data-svt=c aria-pressed="${V.tab=='c'}">Call requests (${C.length})${w?` <span class="sv-b wn">${w} waiting</span>`:''}</button>${API_BASE?`<button class=b data-svt=v aria-pressed="${V.tab=='v'}">Live calls</button>`:''}</div>${V.tab=='v'?eqLive():V.tab=='c'?calls():list()}`}
 async function setT(no,s,note){const by=nm(me)||'Support';
  try{if(API_BASE)await rq('/tickets/'+encodeURIComponent(no)+'/status','PATCH',{status:s,note,by});
   else{const L=rd(TK),x=L.find(y=>y.no==no);if(!x)throw Error('Ticket not found.');const ok=s==x.status?!!NEXT[x.status]:(NEXT[x.status]||[]).includes(s);if(!ok)throw Error('This ticket is now '+(ST[x.status]||[x.status])[0].toLowerCase()+'.');
@@ -2402,14 +2592,15 @@ const AK='ec_avail',TTL=120000,BEAT=20000;let mineId='',AVN=0,AVL=[],sig='';
 const avr=()=>{try{const o=JSON.parse(localStorage.getItem(AK)||'{}');return o&&typeof o=='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}},avw=o=>localStorage.setItem(AK,JSON.stringify(o)),
 avNow=()=>{if(API_BASE)return{n:AVN,names:AVL};const l=Object.values(avr()).filter(v=>v&&Date.now()-v.at<TTL);return{n:l.length,names:l.map(v=>String(v.name||'Support'))}},
 asig=()=>{const a=avNow();return a.n+'|'+!!mineId+'|'+a.names.join(',')},
-avl=()=>{sig=asig();const a=avNow();return (mineId?'You are showing as available, so clients on the portal can see that IT support is available. ':'You are not showing as available. Press Available when you can take calls. ')+`<b>${a.n}</b> IT support available now`+(a.names.length?': '+a.names.map(esc).join(', '):'')+'.'};
+avl=()=>{sig=asig();const a=avNow();return (mineId?'You are showing as available, '+(window.eqLiveOff?'but live calls are not set up yet. Run 4-live-calls.sql in Supabase, then reload this page. ':API_BASE?'so customer calls ring here, on any page of this app. Keep this page open. ':'so clients on the portal can see that IT support is available. '):'You are not showing as available. Press Available when you can take calls. ')+`<b>${a.n}</b> IT support available now`+(a.names.length?': '+a.names.map(esc).join(', '):'')+'.'};
 async function avLoad(){try{const r=await rq('/availability');AVN=+r.count||0;AVL=Array.isArray(r.names)?r.names.map(String):[]}catch(e){}}
 async function avPut(on){const id=on?(me||'OWNER'):mineId;if(!id)return;const name=nm(me)||'Support';
  if(API_BASE)await rq('/availability','PUT',{id,name,on});else{const o=avr();if(on)o[id]={name,at:Date.now()};else delete o[id];avw(o)}
  mineId=on?id:''}
 /* Changes to Available run one after another, so a slow server can never apply an old "on" after a newer "off". */
 let avQ=Promise.resolve();const avRun=f=>{const r=avQ.then(f);avQ=r.catch(()=>{});return r};
-async function toggle(){if(!svCan())return;try{await avRun(()=>avPut(!mineId));toast(mineId?'You are showing as available':'You are no longer showing as available');if(API_BASE)await avLoad()}catch(x){toast('Not saved: '+(x&&x.message||'Try again.'))}eRender()}
+window.eqAv=()=>svCan()&&mineId?mineId+EQ.tag:'';
+async function toggle(){if(!svCan())return;if(API_BASE)VC.unlock();try{await avRun(()=>avPut(!mineId));if(API_BASE&&mineId)eqReady();toast(mineId?'You are showing as available':'You are no longer showing as available');if(API_BASE)await avLoad()}catch(x){toast('Not saved: '+(x&&x.message||'Try again.'))}eRender()}
 /* The person who pressed Available is no longer the one using this page (signed out, "act as" another employee, or lost access): withdraw it at once, not after the next refresh. */
 function avDrop(){if(!mineId||(svCan()&&(me||'OWNER')===mineId))return false;const id=mineId;mineId='';
  try{if(API_BASE)rq('/availability','PUT',{id,name:'',on:false}).catch(()=>{});else{const o=avr();delete o[id];avw(o)}}catch(e){}return true}
@@ -2447,7 +2638,7 @@ if(API_BASE)EQ.ready.then(()=>setTimeout(load,300));else load();
 (()=>{
 const q=s=>document.querySelector(s),nav=q('#nav'),wrap=q('.wrap'),lv=q('#lv'),phone=matchMedia('(max-width:760px)'),drawer=matchMedia('(max-width:900px)'),
 CAN='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])',
-shown=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!='hidden',DLG='body>.mo,body>.em-sc,body>#pv,#empv>.em-sc,#eq-in',
+shown=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!='hidden',DLG='body>.mo,body>.em-sc,body>#pv,#empv>.em-sc,body>#vc.full,#eq-in',
 dialogs=()=>[...document.querySelectorAll(DLG)],focusable=d=>[...d.querySelectorAll(CAN)].filter(shown);
 
 /* A way to find the same control again after a page is drawn anew. */
@@ -2549,6 +2740,38 @@ window.eqBkUp=async()=>{const p=BK.p;if(!p||BK.ack.trim()!='RESTORE'||!isOwner||
  let n=0;try{for(let i=0;i<docs.length;){const part=[];let z=0;while(i<docs.length&&part.length<50&&(z<8e5||!part.length)){z+=JSON.stringify(docs[i]).length;part.push(docs[i++])}n+=await EQ.write('eq_import',{p_docs:part});$('#bk-go').textContent='Copying… '+n+' of '+docs.length}
   BK.p=null;BK.ack='';await EQ.loadAll();logAct('Copied '+n+' records from a backup file');toast(n+' records copied into the database')}
  catch(x){toast('Stopped after '+n+' of '+docs.length+' records. Error: '+x.message+' You can safely start again.')}finally{eqBkUp.on=false}eRender()};
+}
+/* ===== LIVE CALLS on the staff page: rings on every page of the app while this person is Available ===== */
+if(window.EQ){
+let inc=null,seen=0,flying=false,off=false,ttl='',tt=0,nt=null,H=null,hq=null;const card=()=>document.getElementById('vcin');
+const sub=c=>[c.device,c.asset,c.mobile?'+63 '+c.mobile:''].filter(Boolean).join(' · '),who=c=>c.name||'Customer',
+quiet=()=>{if(!inc)return;inc=null;VC.hush();clearInterval(tt);if(ttl)document.title=ttl;ttl='';if(nt)nt.close();nt=null;const e=card();if(e)e.remove()},
+ring=c=>{if(inc&&inc.id===c.id)return;quiet();VC.clear();inc=c;const v=c.kind==='video',e=document.createElement('section');e.id='vcin';e.className='vc-in';e.setAttribute('aria-label','Incoming call');
+ e.innerHTML=`<div class=vc-who><div class=vc-av aria-hidden=true><i></i><i></i><span>${VC.h(VC.ini(c.name))||VC.ic('phone')}</span></div><div role=alert><h2>${VC.h(who(c))}</h2><p>Incoming ${v?'video':'voice'} call</p>${sub(c)?`<p>${VC.h(sub(c))}</p>`:''}</div></div><div class=vc-act><div class=vc-c><button type=button class="vc-b end" data-inc=no aria-label="Decline">${VC.ic('phone')}</button><span aria-hidden=true>Decline</span></div><div class=vc-c><button type=button class="vc-b yes" data-inc=yes aria-label="Accept">${VC.ic(v?'video':'phone')}</button><span aria-hidden=true>Accept</span></div></div>`;
+ e.onclick=x=>{const b=x.target.closest('[data-inc]');if(!b||!inc)return;const k=inc,as=eqAv();quiet();if(b.dataset.inc==='no'){EQ.write('eq_live_drop',{p_id:k.id,p_as:as}).catch(()=>{});return}take(k,as)};
+ document.body.appendChild(e);VC.sound('in');ttl=document.title;let n=0;tt=setInterval(()=>{document.title=n++%2?ttl:'Incoming call: '+who(c)},900);
+ if(document.hidden&&'Notification'in window&&Notification.permission==='granted')try{nt=new Notification('Incoming '+(v?'video':'voice')+' call',{body:who(c),tag:'eq-call',requireInteraction:true});nt.onclick=()=>{window.focus();nt&&nt.close()}}catch(z){}},
+take=(c,as)=>VC.accept({name:who(c),sub:sub(c),video:c.kind==='video',mobile:c.mobile,T:{take:()=>EQ.write('eq_live_take',{p_id:c.id,p_as:as,p_name:nm(as.split('~')[0])||''}),
+ poll:a=>EQ.call('eq_live_talk',{p_id:c.id,p_as:as,p_have:a.have,...(a.sdp?{p_answer:a.sdp,p_n:a.n}:{})}),hang:(why,last)=>EQ.call('eq_live_drop',{p_id:c.id,p_as:as,p_why:why||null},{last})}}),
+tick=async()=>{const id=window.eqAv&&eqAv();if(!id||off||VC.busy||!EQ.me){quiet();return}if(flying){if(inc&&Date.now()-seen>8000)quiet();return}flying=true;
+ try{const L=await EQ.call('eq_live',{p_as:id});seen=Date.now();if(eqAv()!==id||VC.busy)return;const c=inc&&L.find(x=>x.id===inc.id)||L[0];if(c)ring(c);else quiet()}
+ catch(e){if(e.setup){off=window.eqLiveOff=true;setTimeout(()=>toast('Live calls are not set up yet. Run 4-live-calls.sql in Supabase, then reload this page.'),1500);if(view=='sv')eRender()}else if(inc&&Date.now()-seen>8000)quiet()}finally{flying=false}};
+VC.every(1000,tick);
+/* Holding a lock tells the browser not to put this tab to sleep, so calls keep ringing. */
+if(navigator.locks)navigator.locks.request('eq-ring-'+Math.random(),()=>new Promise(()=>{})).catch(()=>{});
+/* Asks for the camera, microphone and alerts when someone becomes Available, not in the middle of the first call. */
+window.eqReady=async()=>{tick();VC.warm();try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}
+ try{const p=await Promise.all(['camera','microphone'].map(name=>navigator.permissions.query({name})));if(p.every(x=>x.state==='granted'))return}catch(e){}
+ try{(await navigator.mediaDevices.getUserMedia({audio:true,video:true})).getTracks().forEach(t=>t.stop())}catch(e){try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(z){toast('Your microphone is not ready, so customers cannot hear you. Allow it in the address bar.')}}};
+const END={done:['Call ended',''],cancelled:['The customer hung up',''],taken:['Already answered','Another agent answered, or the customer hung up.'],lost:['The connection was lost','Call the customer on their mobile number if they do not call again.'],failed:['The call couldn’t connect','A call-back request was saved. Call the customer on their mobile number.']};
+VC.setup({behind:()=>{const c=document.createComment('');document.body.appendChild(c);c.remove()},
+ end:(k,why,s,m)=>[...(END[why]||['The call couldn’t start',m||'Check your internet connection. The customer can call again.']),false],ended:()=>{H=null;setTimeout(()=>dispatchEvent(new Event('focus')),600)}});
+/* Service Desk > Live calls */
+const RS={done:['Answered','ok'],missed:['Missed','bd'],declined:['Nobody could answer','bd'],cancelled:['Customer hung up','wn'],failed:['Could not connect','bd'],lost:['Connection lost','wn']},
+dur=s=>s==null?'—':Math.floor(s/60)+' min '+s%60+' s',get=()=>hq||(hq=EQ.call('eq_live_list').then(x=>{const w=JSON.stringify(H&&H.L);H={at:Date.now(),L:x};if(JSON.stringify(x)!==w&&view=='sv')eRender()}).catch(e=>{const f=!H||!H.err;H={at:Date.now(),L:[],err:e.setup?'Live calls are not set up yet. Run 4-live-calls.sql in Supabase.':'Could not load the calls. Trying again…'};if(f&&view=='sv')eRender()}).finally(()=>{hq=null}));
+window.eqLive=()=>{if(!H||Date.now()-H.at>5000)get();if(!H)return '<p class=mu>Loading…</p>';if(H.err)return `<div class=um-note>${esc(H.err)}</div>`;
+ return `<p class=mu style="margin:0 0 10px">The last 100 calls. Calls are not recorded. A call that nobody answered is also in Call requests.</p><div class=em-p><div style="overflow-x:auto"><table class="em-t em-dir"><thead><tr><th>Name</th><th>Time</th><th>Type</th><th>Result</th><th>Answered by</th><th>Length</th></tr></thead><tbody>${H.L.map(c=>`<tr><td><b>${esc(c.name||'No name given')}</b><br><small class=mu>+63 ${esc(c.mobile)}</small></td><td data-l="Time">${fd(c.at)}</td><td data-l="Type">${c.kind=='video'?'Video':'Voice'}</td><td data-l="Result"><span class="sv-b ${c.state=='end'?(RS[c.reason]||['',''])[1]:'ac'}">${c.state=='end'?esc((RS[c.reason]||['Ended'])[0]):c.state=='on'?'In call':'Ringing'}</span></td><td data-l="Answered by">${esc(c.by||'—')}</td><td data-l="Length">${dur(c.secs)}</td></tr>`).join('')||'<tr><td colspan=6 class=mu>No live calls yet.</td></tr>'}</tbody></table></div></div>`};
+setInterval(()=>{if(view=='sv'&&document.querySelector('.sv-tabs [data-svt=v][aria-pressed=true]')&&!document.hidden)get()},6000);
 }
 </script>
 </body></html>
